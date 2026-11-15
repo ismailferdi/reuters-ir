@@ -1,0 +1,5 @@
+.venv/
+.pytest_cache/
+__pycache__/
+data/config/search.json
+data/indexes/reuters_phase1_index.json

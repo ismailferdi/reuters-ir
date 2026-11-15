@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Reuters-21578 — Recherche</title>
+  <style>
+    body { font-family: system-ui; max-width: 780px; margin: 2rem auto; }
+    .cfg { font-size: .9em; color: #555; margin-bottom: 1rem; }
+    input[type=text] { width: 70%; padding: .4rem; }
+    button { padding: .4rem .8rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    td, th { border: 1px solid #ddd; padding: .3rem .5rem; text-align: left; }
+    .err { color: #b00; }
+    .empty { color: #555; font-style: italic; }
+  </style>
+</head>
+<body>
+<h1>Recherche Reuters-21578</h1>
+<div class="cfg" id="cfg">Chargement de la configuration…</div>
+
+<form onsubmit="onSearch(event)">
+  <input id="q" type="text" placeholder="ex. oil prices, interest rate" autofocus>
+  <button type="submit">Rechercher</button>
+</form>
+
+<div id="out"></div>
+
+<script>
+async function loadCfg() {
+  const r = await fetch("/api/search/config");
+  const c = await r.json();
+  document.getElementById("cfg").textContent =
+    `Fonction : ${c.matching_function} · Top-${c.top_k} · `
+    + `max ${c.max_query_length} mots`;
+  window.__cfg = c;
+}
+
+async function onSearch(ev) {
+  ev.preventDefault();
+  const q = document.getElementById("q").value;
+  const out = document.getElementById("out");
+  out.innerHTML = "Recherche…";
+  const r = await fetch("/api/search", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ query: q }),
+  });
+  const data = await r.json();
+
+  if (data.error) {
+    out.innerHTML = `<p class="err">Erreur : ${data.error}</p>`;
+    return;
+  }
+  if (!data.results || data.results.length === 0) {
+    out.innerHTML = `<p class="empty">Aucun document pertinent.</p>`;
+    return;
+  }
+  const rows = data.results.map((x, i) =>
+    `<tr><td>${i+1}</td><td>${x.doc_id}</td><td>${x.score}</td></tr>`
+  ).join("");
+  out.innerHTML = `
+    <p>${data.results.length} résultat(s) · modèle ${data.model} · ${data.matching_function}</p>
+    <table>
+      <thead><tr><th>#</th><th>NEWID</th><th>Score</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+loadCfg();
+</script>
+</body>
+</html>

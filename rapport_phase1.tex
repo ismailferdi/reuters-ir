@@ -1,0 +1,1263 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=15pt}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  hidelinks,
+  pdftitle={Interface Administrateur d'Indexation Dynamique --- Corpus Reuters-21578},
+  pdfsubject={Rapport détaillé --- Phase 1},
+  pdfkeywords={recherche d'information, Reuters-21578, indexation, TF-IDF, Python, FastAPI}
+}
+
+\definecolor{headblue}{HTML}{1F3864}
+\newcommand{\thd}[1]{{\color{white}\textbf{#1}}}
+
+\captionsetup{font=small,labelfont={bf,up}}
+\setlist{itemsep=0.2em,topsep=0.3em,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{1}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Reuters-21578 --- Phase 1}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.5ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.4ex}{0.8ex}
+\titlespacing*{\subsubsection}{0pt}{1.4ex plus 0.3ex}{0.6ex}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny,
+  xleftmargin=1.8em,
+  framexleftmargin=1.2em,
+  captionpos=b
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{1.2cm}
+
+  {\large\textbf{Institution :} [À COMPLÉTER : nom de l'établissement]}\par
+  \vspace{0.35cm}
+  {\large\textbf{Département :} [À COMPLÉTER : filière]}\par
+
+  \vspace{2.4cm}
+  {\large Recherche d'Information --- Semestre 9}\par
+
+  \vspace{1.8cm}
+  {\LARGE\bfseries Interface Administrateur d'Indexation Dynamique\\[0.35cm]
+  --- Corpus Reuters-21578}\par
+
+  \vspace{1.0cm}
+  {\Large Rapport Détaillé --- Phase 1}\par
+
+  \vspace{2.6cm}
+  \begin{tabular}{@{}r@{\hspace{0.9cm}}l@{}}
+    \textbf{Étudiant :} & [À COMPLÉTER : Nom Prénom]\\
+    \textbf{Encadrant :} & [À COMPLÉTER : Nom Prénom]\\
+    \textbf{Groupe :} & [À COMPLÉTER]\\
+    \textbf{Année universitaire :} & [À COMPLÉTER]\\
+    \textbf{Date de remise :} & [À COMPLÉTER]\\
+  \end{tabular}
+
+  \vfill
+\end{titlepage}
+
+\section*{Résumé}
+Ce rapport présente la Phase 1 d'un projet de recherche d'information consacré au corpus
+Reuters-21578. La Phase 1 consiste à construire une interface administrateur permettant
+d'ingérer le corpus, de configurer un pipeline de prétraitement linguistique, de générer
+quatre modèles d'indexation (BoW, fréquences brutes, TF et TF-IDF), de dériver leurs
+représentations matricielles et inversées, puis de sauvegarder le tout dans un bundle JSON
+unique. Le document décrit les choix techniques, les formules utilisées, les invariants du
+système, le suivi de la mémoire, l'API et l'interface web, ainsi que les limites connues de
+cette première phase. Aucun moteur de requête ni aucune évaluation de pertinence ne sont
+inclus dans ce périmètre : ces éléments préparent la Phase 2.
+
+\medskip
+\noindent\textbf{Mots-clés :} recherche d'information, Reuters-21578, indexation, BoW,
+TF, IDF non lissée, TF-IDF, matrice termes--documents, matrice documents--termes, index
+inversé, Python, FastAPI.
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introduction et objectifs}
+
+\subsection{Contexte}
+La recherche d'information (RI) étudie les méthodes permettant de représenter, stocker et
+retrouver des documents pertinents pour un besoin d'information. Avant toute recherche, il
+faut disposer d'un index fiable, reproductible et inspectable. Le corpus Reuters-21578 est
+un corpus classique de classification et de recherche d'information, composé de dépêches
+financières au format SGML. Sa structure, son encodage et ses nombreux documents sans texte
+en font un support utile pour éprouver une chaîne d'ingestion et d'indexation.
+
+Le projet comporte plusieurs phases. La Phase 1, objet de ce rapport, est consacrée à
+l'administration de l'indexation : elle ne traite pas encore les requêtes utilisateur, mais
+produit les structures de données que la Phase 2 exploitera.
+
+\subsection{Problématique}
+La problématique est de transformer un corpus brut, hétérogène et volumineux en un ensemble
+de modèles d'indexation cohérents, tout en laissant l'administrateur choisir et ordonner les
+étapes de prétraitement. Il faut également conserver la trace des choix effectués, produire
+des représentations compatibles avec différents usages (calcul matriciel, parcours par terme,
+index inversé) et mesurer le coût mémoire de chaque structure.
+
+La difficulté principale ne réside pas dans une seule formule, mais dans l'enchaînement :
+un parseur qui conserve les documents, un pipeline dont l'ordre est significatif, des modèles
+dont les invariants doivent rester vrais, et une sérialisation qui ne perde aucune information
+nécessaire à la Phase 2.
+
+\subsection{Objectifs}
+Les objectifs de la Phase 1 sont les suivants :
+\begin{itemize}
+  \item charger le corpus Reuters-21578 depuis un répertoire local fixe, en gérant l'encodage
+        latin-1 et les enregistrements sans texte ;
+  \item exposer cinq étapes de prétraitement configurable : nettoyage des balises,
+        normalisation, suppression des mots vides, racinisation et lemmatisation ;
+  \item construire quatre modèles d'indexation : BoW binaire, fréquences brutes, TF
+        normalisée par le maximum du document et TF-IDF avec IDF non lissée ;
+  \item dériver les orientations DTM (termes $\times$ documents), TDM (documents $\times$
+        termes) et l'index inversé, soit quatre modèles et trois représentations dérivées ;
+  \item estimer la mémoire occupée par les structures avec une méthode récursive fondée sur
+        \texttt{sys.getsizeof}, clairement identifiée comme une estimation ;
+  \item sauvegarder l'ensemble dans un bundle JSON versionné et fournir une interface
+        administrateur ainsi qu'une API de travail asynchrone.
+\end{itemize}
+
+\subsection{Utilisateurs visés}
+L'interface s'adresse d'abord à l'administrateur du corpus, qui charge les données, choisit
+le pipeline et lance la génération. Elle est aussi destinée à l'enseignant ou au superviseur
+qui doit vérifier la cohérence des traitements, et au développeur de la Phase 2 qui doit
+comprendre le format du bundle et réutiliser les modèles sans reconstruire l'index. Enfin,
+elle sert de support de démonstration et de rapport technique pour le projet.
+
+\section{Exigences et périmètre de la Phase 1}
+
+\subsection{Exigences et réponses apportées}
+Le tableau~\ref{tab:exigences} met en regard les exigences fonctionnelles de la Phase 1 et
+les mécanismes effectivement présents dans le code.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Exigences de la Phase 1 et réponses apportées.}
+  \label{tab:exigences}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Exigence} & \thd{Réponse dans la Phase 1}\\
+    \midrule
+    Ingérer le corpus local & \path{app/ingestion.py} lit les fichiers \texttt{.sgm} du
+    répertoire fixe \path{data/reuters/source}, en latin-1, et extrait les enregistrements
+    par expression régulière.\\
+    Configurer le prétraitement & \path{app/nlp.py} expose cinq étapes nommées ; l'interface
+    permet de les activer et de les ordonner. Les étapes retenues sont stockées dans le
+    bundle.\\
+    Produire quatre modèles & \path{app/indexing.py} construit \texttt{bow}, \texttt{f},
+    \texttt{tf} et \texttt{tfidf}.\\
+    Fournir les orientations & Chaque modèle est complété par \texttt{dtm}, \texttt{tdm} et
+    \texttt{inverted}, soit quatre modèles et trois représentations dérivées.\\
+    Estimer la mémoire & \path{app/indexing.py} fournit \texttt{sizeof()} et \texttt{mib()},
+    utilisés par la route \texttt{/api/metrics}.\\
+    Persister l'index & \path{app/storage.py} écrit un bundle JSON unique, de façon atomique,
+    dans \path{data/indexes/reuters_phase1_index.json}.\\
+    Administrer par interface web & \path{app/templates/admin.html} propose quatre zones :
+    ingestion, configuration, monitoring et persistance.\\
+    Piloter par API & \path{app/main.py} expose les routes de chargement, de génération
+    asynchrone, de suivi de job, de sauvegarde et de métriques.\\
+    Préparer la Phase 2 & Le bundle contient le format, la version, les identifiants de
+    documents, le vocabulaire, les étapes de prétraitement et toutes les structures.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Hors périmètre}
+Les éléments suivants ne font pas partie de la Phase 1 :
+\begin{itemize}
+  \item l'analyse de requêtes, le classement de documents et le calcul de scores de
+        pertinence ;
+  \item les jeux de vérité terrain, les mesures d'évaluation (précision, rappel, MAP, NDCG)
+        et les campagnes d'expérimentation ;
+  \item l'indexation distribuée, les bases de données, les moteurs de recherche externes et
+        le déploiement en production ;
+  \item l'import de corpus par téléversement, la suppression ou la modification des fichiers
+        sources depuis l'interface ;
+  \item l'authentification, la gestion des utilisateurs et la protection des routes ;
+  \item l'extraction des métadonnées Reuters (thèmes, lieux, organisations, marchés) et une
+        analyse syntaxique SGML complète.
+\end{itemize}
+
+\section{Architecture du système}
+
+\subsection{Flux de données}
+Le flux est volontairement linéaire. Le corpus est lu une fois, transformé en listes de
+tokens, puis en modèles et en représentations dérivées. La figure suivante en donne une vue
+ASCII.
+
+\begin{verbatim}
++---------------------------+
+| data/reuters/source/*.sgm |
++-------------+-------------+
+              |
+              v
+   ingestion.load_documents()
+              |
+              v
+      STATE["docs"] : NEWID -> texte
+              |
+              v
+   nlp.run_pipeline(text, steps)
+              |
+              v
+   token_lists : NEWID -> [tokens]
+              |
+              v
+   indexing.build_vocabulary / build_frequencies
+              |
+              v
+   bow / f / tf / tfidf  (4 modeles)
+              |
+              +--> to_dtm()      : termes x documents
+              +--> to_tdm()      : documents x termes
+              +--> to_inverted() : terme -> postings
+              |
+              v
+   STATE["bundle"] --save_bundle()--> data/indexes/*.json
+\end{verbatim}
+
+\subsection{Composants}
+Le tableau~\ref{tab:composants} décrit les modules et leur responsabilité.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Composants de l'application et responsabilités.}
+  \label{tab:composants}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Composant} & \thd{Rôle} & \thd{Éléments principaux}\\
+    \midrule
+    \path{app/ingestion.py} & Lecture du corpus & \texttt{load\_documents()}, expressions
+    régulières, statistiques d'ingestion.\\
+    \path{app/nlp.py} & Prétraitement & \texttt{STAGES}, \texttt{run\_pipeline()}, cinq
+    fonctions de transformation.\\
+    \path{app/utils.py} & Ressources linguistiques & \texttt{STOPWORDS}, dictionnaire
+    \texttt{IRREGULAR} construit à partir de groupes de formes.\\
+    \path{app/indexing.py} & Modèles et représentations & Vocabulaire, fréquences, BoW, TF,
+    TF-IDF, DTM, TDM, index inversé, estimation mémoire.\\
+    \path{app/storage.py} & Persistance & \texttt{save\_bundle()}, \texttt{load\_bundle()},
+    chemin de sortie fixe.\\
+    \path{app/main.py} & Orchestration & État global \texttt{STATE}, routes FastAPI,
+    \texttt{BackgroundTasks}, jobs.\\
+    \path{app/templates/admin.html} & Interface & Quatre sections, appels \texttt{fetch},
+    ordonnancement des étapes, polling.\\
+    \path{data/reuters/source} & Entrée & 22 fichiers \texttt{.sgm} Reuters-21578.\\
+    \path{data/indexes} & Sortie & Bundle JSON produit par la sauvegarde.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Principes de conception}
+\begin{itemize}
+  \item \textbf{Séparation des responsabilités.} L'ingestion, le traitement linguistique,
+        l'indexation, la persistance et l'orchestration sont répartis dans des modules
+        distincts.
+  \item \textbf{Fonctions pures pour le pipeline et l'indexation.} Les fonctions de
+        prétraitement prennent une chaîne et renvoient une chaîne ; les constructeurs de
+        modèles prennent des dictionnaires de tokens et renvoient des dictionnaires de poids.
+  \item \textbf{État en mémoire assumé pour la Phase 1.} Le corpus, les tokens, les modèles
+        et le bundle sont conservés dans \texttt{STATE}. Aucune base de données n'est
+        utilisée.
+  \item \textbf{Schéma de bundle stable.} Le format, la version, le vocabulaire trié et les
+        clés de modèles sont explicites afin de permettre la reprise en Phase 2.
+  \item \textbf{Reproductibilité.} Les étapes de prétraitement retenues sont enregistrées
+        dans le bundle ; le corpus source n'est jamais modifié.
+  \item \textbf{Préservation des documents.} Les documents sans token restent présents dans
+        les structures, afin que le nombre de documents $N$ ne varie pas selon le pipeline.
+\end{itemize}
+
+\section{Ingestion du corpus Reuters-21578}
+
+\subsection{Répertoire et fichiers}
+Le répertoire d'entrée est fixé dans \path{app/ingestion.py} :
+\path{data/reuters/source}. Il contient les 22 fichiers \texttt{.sgm} du corpus
+Reuters-21578. Les entrées sont triées avant lecture ; le code ne filtre pas les extensions
+et ne parcourt pas les sous-répertoires. Si le répertoire est absent, l'appel à
+\texttt{load\_documents()} échoue avec une erreur de type \texttt{FileNotFoundError}.
+
+\subsection{Encodage et extraction}
+Les fichiers sont lus avec l'encodage latin-1, adapté au corpus. Chaque enregistrement est
+délimité par une balise \texttt{<REUTERS>} et identifié par l'attribut \texttt{NEWID}. Le
+texte est cherché d'abord dans \texttt{<TEXT>}, puis, en l'absence de cette balise, dans
+\texttt{<BODY>}. Si aucun des deux n'est présent, le texte vaut la chaîne vide.
+
+\begin{lstlisting}[caption={Extraction des enregistrements dans \texttt{ingestion.py}.}]
+RECORD_RE = re.compile(r'<REUTERS\b[^>]*NEWID="(\d+)"[^>]*>(.*?)</REUTERS>', re.S)
+TEXT_RE = re.compile(r'<TEXT>(.*?)</TEXT>', re.S)
+BODY_RE = re.compile(r'<BODY>(.*?)</BODY>', re.S)
+
+for m in RECORD_RE.finditer(raw):
+    newid, body = m.group(1), m.group(2)
+    tm = TEXT_RE.search(body) or BODY_RE.search(body)
+    text = tm.group(1) if tm else ""
+    if newid in docs:
+        duplicates += 1
+        continue
+    docs[newid] = text
+\end{lstlisting}
+
+La politique de doublons est \emph{keep-first} : la première occurrence d'un
+\texttt{NEWID} est conservée et les occurrences suivantes sont seulement comptées. Les
+identifiants sont conservés sous forme de chaînes de caractères.
+
+\subsection{Représentation en mémoire}
+Le résultat est un dictionnaire \texttt{documents} associant chaque \texttt{NEWID} à son
+texte brut. \texttt{load\_documents()} renvoie trois compteurs : le nombre de fichiers lus,
+le nombre de doublons rencontrés et le nombre de documents dont le texte est vide après
+suppression des espaces. L'ordre d'insertion suit l'ordre trié des fichiers et l'ordre des
+enregistrements dans chaque fichier ; il n'est pas garanti comme un ordre documentaire
+officiel.
+
+\subsection{Validation}
+Le corpus de référence contient 21\,578 documents. L'ingestion doit conserver ce nombre,
+même pour les documents sans texte, et ne doit pas confondre un doublon avec un document
+vide. Le contrôle minimal consiste à vérifier les compteurs renvoyés par
+\texttt{/api/dataset/load}, puis à comparer le nombre de documents et le nombre de textes
+vides avec les valeurs attendues. La table~\ref{tab:preuves-corpus} de la section 13.4 sert
+de support à cette vérification.
+
+\subsection{Limitation du parseur}
+Le parseur est volontairement simple. Il repose sur des expressions régulières et non sur un
+analyseur SGML complet : il ne valide pas la structure du document, ne traite pas les
+balises imbriquées de manière générique et ne récupère que le texte. Les métadonnées
+\texttt{TOPICS}, \texttt{PLACES}, \texttt{ORGS} et \texttt{EXCHANGES} ne sont pas
+extraites. Le contenu de \texttt{<TEXT>} peut encore contenir des balises internes ; elles
+sont supprimées plus tard par l'étape \texttt{tag\_clean}. Le code lit chaque fichier en
+entier en mémoire et ne fournit pas de mode streaming.
+
+\section{Pipeline de prétraitement linguistique configurable}
+
+\subsection{Les cinq étapes}
+Le pipeline est une liste ordonnée de noms d'étapes. \texttt{run\_pipeline(text, steps)}
+applique chaque fonction dans l'ordre fourni, puis découpe le résultat avec
+\texttt{text.split()}. Le tableau~\ref{tab:pipeline} résume les transformations.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Étapes du pipeline de prétraitement.}
+  \label{tab:pipeline}
+  \begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Ordre} & \thd{Étape} & \thd{Transformation} & \thd{Exemple indicatif}\\
+    \midrule
+    1 & \texttt{tag\_clean} & Supprime les balises, décode les entités HTML et retire les
+    entités numériques. & \texttt{<p>Wall \&amp; Street</p>} $\rightarrow$
+    \texttt{Wall \& Street}.\\
+    2 & \texttt{normalize} & Minuscules, remplacement des caractères non alphanumériques par
+    des espaces, compression des espaces. & \texttt{Wall Street, 1987} $\rightarrow$
+    \texttt{wall street 1987}.\\
+    3 & \texttt{stopwords} & Supprime les tokens présents dans \texttt{STOPWORDS}. &
+    \texttt{the market is up} $\rightarrow$ \texttt{market up}.\\
+    4 & \texttt{stem} & Retire les suffixes prévus par l'implémentation. &
+    \texttt{markets} $\rightarrow$ \texttt{market}.\\
+    5 & \texttt{lemmatize} & Remplace une forme par sa lemme si elle figure dans
+    \texttt{IRREGULAR}. & \texttt{went} $\rightarrow$ \texttt{go}.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Nettoyage des balises : \texttt{tag\_clean}}
+Cette étape supprime tout ce qui ressemble à une balise HTML ou SGML avec l'expression
+\verb|<[^>]+>|. Elle décode ensuite les entités \texttt{\&amp;}, \texttt{\&lt;},
+\texttt{\&gt;}, \texttt{\&quot;} et \texttt{\&nbsp;}, puis remplace les entités numériques
+\texttt{\&\#...;} par un espace. Elle est appliquée avant la normalisation afin que les
+balises et les entités ne produisent pas de tokens parasites.
+
+\subsection{Normalisation : \texttt{normalize}}
+La normalisation passe le texte en minuscules, remplace tout caractère hors
+\texttt{[a-z0-9\textbackslash s]} par un espace, puis compresse les espaces. Elle définit donc
+le vocabulaire effectif : ponctuation, apostrophes et caractères accentués sont éliminés ou
+séparés. C'est une normalisation volontairement simple, adaptée à un corpus majoritairement
+anglais.
+
+\subsection{Suppression des mots vides : \texttt{stopwords}}
+La fonction retire les tokens qui appartiennent à l'ensemble \texttt{STOPWORDS} défini dans
+\path{app/utils.py}. La liste contient des mots grammaticaux anglais, des contractions et
+des variantes. Comme la suppression intervient après la normalisation, les formes
+contractées peuvent être fragmentées par le remplacement de l'apostrophe ; ce comportement
+est une limite connue du pipeline, pas une modification du corpus.
+
+\subsection{Racinisation : \texttt{stem}}
+La racinisation n'est pas l'algorithme de Porter. Elle retire, dans cet ordre, les suffixes
+\texttt{ing}, \texttt{edly}, \texttt{ed}, \texttt{es} et \texttt{s}, à condition que le mot
+reste suffisamment long. Le résultat est une forme tronquée, pas nécessairement un lemme
+linguistique : \texttt{running} devient \texttt{runn} et \texttt{studies} devient
+\texttt{studi}. Cette simplicité est assumée pour la Phase 1 et doit être prise en compte
+dans l'interprétation du vocabulaire.
+
+\subsection{Lemmatisation : \texttt{lemmatize}}
+La lemmatisation est une consultation du dictionnaire \texttt{IRREGULAR}, construit à partir
+de groupes \emph{lemme $\rightarrow$ formes}. Elle remplace les formes irrégulières connues
+(\texttt{went} $\rightarrow$ \texttt{go}, \texttt{children} $\rightarrow$ \texttt{child},
+\texttt{better} $\rightarrow$ \texttt{good}) et laisse les autres tokens inchangés. Elle ne
+réalise pas d'analyse morphosyntaxique et ne couvre que les formes explicitement listées.
+
+\subsection{Importance de l'ordre}
+L'ordre des étapes est un paramètre, pas une constante cachée. L'interface permet de déplacer
+les étapes et de les activer ou désactiver. Cet ordre est enregistré dans
+\texttt{preprocessing.steps} du bundle. Deux ordres différents peuvent produire des
+vocabulaires, des fréquences de documents et donc des IDF différents. Par exemple, si la
+racinisation précède la lemmatisation, une forme comme \texttt{studies} peut devenir
+\texttt{studi} et échapper à la table \texttt{IRREGULAR} ; inversement, la lemmatisation
+avant racinisation peut ramener une forme irrégulière à une lemme qui sera ensuite
+éventuellement tronquée.
+
+\subsection{Préservation des documents}
+\texttt{run\_pipeline()} renvoie une liste de tokens, éventuellement vide. Le dictionnaire
+\texttt{token\_lists} conserve une entrée pour chaque document, y compris ceux qui n'ont
+aucun token après nettoyage. C'est essentiel : $N$ doit inclure les documents vides, et les
+documents vides ne doivent pas être supprimés silencieusement. Ils contribuent à $N$ mais pas
+à $DF(t)$.
+
+\section{Vocabulaire et modèles d'indexation}
+
+\subsection{Vocabulaire}
+Le vocabulaire $V$ est l'ensemble trié de tous les tokens produits par le pipeline sur
+l'ensemble des documents. Sa taille est notée $|V|$. Il est construit par
+\texttt{build\_vocabulary()} à partir des listes de tokens, puis il est conservé tel quel dans
+le bundle.
+
+\subsection{Fréquences brutes et fréquence documentaire}
+Pour un terme $t$ et un document $d$, $F(t,d)$ est le nombre d'occurrences de $t$ dans $d$.
+La fréquence documentaire $DF(t)$ est le nombre de documents dans lesquels $t$ apparaît au
+moins une fois :
+\[
+  DF(t) = \left|\{\, d \in D : F(t,d) > 0 \,\}\right|.
+\]
+Le nombre total de documents est $N = |D|$, documents vides compris. \texttt{build\_frequencies()}
+renvoie les deux structures : les comptes par document et les $DF$ par terme.
+
+\subsection{Modèle BoW}
+Le modèle binaire \emph{Bag of Words} indique seulement la présence d'un terme :
+\[
+  \mathrm{BoW}(t,d) =
+  \begin{cases}
+    1 & \text{si } F(t,d) > 0,\\
+    0 & \text{sinon}.
+  \end{cases}
+\]
+Il est construit par \texttt{build\_bow()}.
+
+\subsection{Modèle TF}
+La fréquence normalisée par le maximum du document est :
+\[
+  \mathrm{TF}(t,d) = \frac{F(t,d)}{\max_{w} F(w,d)}.
+\]
+Si le document ne contient aucun terme, le maximum vaut zéro et le modèle renvoie un
+dictionnaire vide pour ce document. Pour un document non vide, le terme le plus fréquent a
+un TF égal à 1 et les autres sont strictement inférieurs à 1. Le modèle est construit par
+\texttt{build\_tf()}.
+
+\subsection{IDF non lissée}
+L'IDF utilisée est volontairement non lissée :
+\[
+  \mathrm{IDF}(t) = \ln\left(\frac{N}{DF(t)}\right).
+\]
+Il n'y a ni $+1$ au dénominateur ni lissage. Comme $DF(t) \leq N$, l'IDF est positive ou
+nulle. Si un terme apparaît dans tous les documents, $DF(t)=N$ et $\mathrm{IDF}(t)=0$.
+
+\subsubsection{Conséquence de l'absence de lissage}
+L'absence de lissage est un choix de Phase 1, pas un oubli. Elle rend l'IDF nulle pour les
+termes présents partout et peut rendre certaines valeurs plus sensibles aux petits corpus.
+L'implémentation de TF-IDF retire les termes dont l'IDF est inférieure ou égale à zéro ; ces
+termes ne figurent donc pas dans les poids TF-IDF, même s'ils restent présents dans le
+vocabulaire et dans les modèles BoW, F et TF.
+
+\subsection{Modèle TF-IDF}
+Le poids TF-IDF est le produit du TF et de l'IDF :
+\[
+  \mathrm{TFIDF}(t,d) = \mathrm{TF}(t,d) \times \mathrm{IDF}(t).
+\]
+Il est construit à partir du modèle TF, et non directement des fréquences brutes. Les
+termes dont l'IDF est nulle ou négative sont omis. Cette règle explique qu'un terme très
+fréquent puisse être présent dans $F$, BoW et TF, mais absent de TF-IDF.
+
+\subsection{Invariants}
+Les invariants suivants doivent être vérifiés après construction :
+\begin{itemize}
+  \item le vocabulaire est trié et sans doublon ;
+  \item les clés des modèles sont exactement les identifiants de documents, y compris les
+        documents vides ;
+  \item $F(t,d)$ est un entier positif ou nul ; $\mathrm{BoW}(t,d) \in \{0,1\}$ ;
+  \item $0 \leq \mathrm{TF}(t,d) \leq 1$ pour un document non vide ;
+  \item $\mathrm{IDF}(t) \geq 0$ et $\mathrm{TFIDF}(t,d) \geq 0$ ;
+  \item les termes de TF-IDF forment un sous-ensemble des termes de TF ;
+  \item $DF(t) \leq N$ et $\sum_{d \in D} \mathrm{BoW}(t,d) = DF(t)$.
+\end{itemize}
+
+\section{Orientations matricielles et index inversés}
+
+\subsection{\texorpdfstring{DTM : termes $\times$ documents}{DTM : termes x documents}}
+Dans ce projet, DTM désigne la matrice \textbf{termes $\times$ documents}. La fonction
+\texttt{to\_dtm(model, vocab)} initialise une entrée pour chaque terme du vocabulaire, puis
+place les poids par document : le résultat est un dictionnaire
+\texttt{terme $\rightarrow$ \{document : poids\}}. La forme dense aurait $|V|$ lignes et $N$
+colonnes. Les zéros ne sont pas stockés.
+
+\subsection{\texorpdfstring{TDM : documents $\times$ termes}{TDM : documents x termes}}
+TDM désigne la matrice \textbf{documents $\times$ termes}. La fonction \texttt{to\_tdm(model)}
+renvoie le modèle de poids lui-même : le résultat est un dictionnaire
+\texttt{document $\rightarrow$ \{terme : poids\}}, de forme dense $N \times |V|$. Il n'y a pas
+de copie : le TDM est une vue orientée du modèle.
+
+\subsection{Index inversé}
+La fonction \texttt{to\_inverted()} produit un dictionnaire qui associe à chaque terme une
+liste de postings. Chaque posting est une paire $(document, poids)$. Chaque terme du
+vocabulaire possède une liste, éventuellement vide. Les postings ne contiennent que les
+documents où le poids est non nul. L'ordre des postings suit l'ordre d'insertion des
+documents dans le modèle.
+
+\subsection{Exemple illustratif}
+Considérons deux documents après prétraitement. $D_1$ contient les tokens
+\texttt{information}, \texttt{retrieval} et \texttt{information} ; $D_2$ contient
+\texttt{retrieval} et \texttt{system}. Le vocabulaire contient les trois termes
+\texttt{information}, \texttt{retrieval} et \texttt{system}, et $N=2$. Les fréquences brutes
+sont :
+\[
+\begin{aligned}
+F(\text{\texttt{information}},D_1) &= 2, &
+F(\text{\texttt{retrieval}},D_1) &= 1,\\
+F(\text{\texttt{retrieval}},D_2) &= 1, &
+F(\text{\texttt{system}},D_2) &= 1.
+\end{aligned}
+\]
+Les IDF sont $\ln(2/1)\approx 0.6931$ pour \texttt{information} et \texttt{system}, et
+$\ln(2/2)=0$ pour \texttt{retrieval}. Les poids TF-IDF non nuls sont donc $0.6931$ pour
+\texttt{information} dans $D_1$ et pour \texttt{system} dans $D_2$.
+
+Les tableaux~\ref{tab:dtm-exemple} et~\ref{tab:tdm-exemple} donnent les vues denses ; les
+zéros y sont explicites, mais ils ne sont pas stockés dans les structures creuses.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Exemple de DTM termes $\times$ documents (vue dense).}
+  \label{tab:dtm-exemple}
+  \begin{tabularx}{0.72\textwidth}{@{}l*{2}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Terme} & \thd{$D_1$} & \thd{$D_2$}\\
+    \midrule
+    \texttt{information} & 0.6931 & 0\\
+    \texttt{retrieval} & 0 & 0\\
+    \texttt{system} & 0 & 0.6931\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Exemple de TDM documents $\times$ termes (vue dense).}
+  \label{tab:tdm-exemple}
+  \begin{tabularx}{0.82\textwidth}{@{}l*{3}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Document} & \thd{\texttt{information}} & \thd{\texttt{retrieval}} & \thd{\texttt{system}}\\
+    \midrule
+    $D_1$ & 0.6931 & 0 & 0\\
+    $D_2$ & 0 & 0 & 0.6931\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Exemple d'index inversé pour les poids TF-IDF.}
+  \label{tab:postings-exemple}
+  \begin{tabularx}{0.78\textwidth}{@{}lX@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Terme} & \thd{Postings}\\
+    \midrule
+    \texttt{information} & $[(D_1, 0.6931)]$\\
+    \texttt{retrieval} & $[]$\\
+    \texttt{system} & $[(D_2, 0.6931)]$\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Représentation creuse}
+Les structures sont des dictionnaires imbriqués, sans tableaux denses ni dépendance à
+NumPy. Un modèle ne contient que les termes réellement présents dans chaque document ; un
+DTM contient une entrée par terme du vocabulaire, mais chaque entrée interne ne contient que
+les documents où le terme a un poids non nul. L'index inversé stocke des listes de postings.
+Cette représentation est naturelle en Python et compatible avec une sérialisation JSON
+directe.
+
+\subsection{Invariants}
+\begin{itemize}
+  \item DTM et TDM sont transposés l'un de l'autre : le poids de $t$ dans $d$ est le même
+        dans les deux vues.
+  \item L'index inversé est cohérent avec les modèles : un posting $(d,w)$ existe si et
+        seulement si le poids de $t$ dans $d$ vaut $w$.
+  \item Aucun posting de poids nul n'est stocké.
+  \item Les quatre modèles produisent chacun trois représentations dérivées, soit
+        $4 \times 3 = 12$ structures dérivées. Les quatre modèles de poids d'origine sont
+        également présents.
+\end{itemize}
+
+\section{Suivi de la mémoire}
+
+\subsection{Méthode : \texttt{sys.getsizeof} récursif}
+La mémoire est estimée avec une fonction récursive fondée sur \texttt{sys.getsizeof}. Un
+ensemble d'identifiants déjà visités évite de compter deux fois le même objet dans un même
+appel et protège contre les cycles.
+
+\begin{lstlisting}[caption={Estimation récursive de la taille d'un objet.}]
+def sizeof(obj, seen=None):
+    if seen is None:
+        seen = set()
+    if id(obj) in seen:
+        return 0
+    seen.add(id(obj))
+    s = sys.getsizeof(obj)
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            s += sizeof(k, seen) + sizeof(v, seen)
+    elif isinstance(obj, (list, tuple, set)):
+        for x in obj:
+            s += sizeof(x, seen)
+    return s
+\end{lstlisting}
+
+La conversion en mébioctets est :
+\[
+  \mathrm{MiB} = \frac{\mathrm{bytes}}{1\,048\,576}.
+\]
+La fonction \texttt{mib()} arrondit le résultat à trois décimales.
+
+\subsection{Interprétation}
+Les valeurs obtenues sont des \emph{estimations}, pas une mesure de la mémoire résidente du
+processus. \texttt{sys.getsizeof} renvoie la taille superficielle d'un objet ; la fonction
+ajoute récursivement les clés, valeurs et éléments. Elle ne compte pas l'interpréteur Python,
+les modules, les tampons temporaires, les allocations de l'allocateur, ni le coût du fichier
+JSON pendant la sérialisation. Les chaînes partagées, les petits entiers et les objets
+internés peuvent également fausser la comparaison avec une mesure système. Les résultats
+dépendent donc de la version de Python et de la plateforme.
+
+\subsection{Tableau des métriques}
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Métriques de mémoire et interprétation.}
+  \label{tab:metriques}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.28\textwidth}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Indicateur} & \thd{Calcul} & \thd{Interprétation}\\
+    \midrule
+    \texttt{sizeof(dtm)} & Récursion sur la structure DTM & Estimation de la matrice
+    termes $\times$ documents, y compris les dictionnaires internes.\\
+    \texttt{sizeof(tdm)} & Récursion sur la structure TDM & Estimation de la vue documents
+    $\times$ termes ; attention à l'aliasing avec les poids.\\
+    \texttt{sizeof(inverted)} & Récursion sur les listes de postings & Estimation de l'index
+    inversé et de ses listes.\\
+    \texttt{mib(x)} & $x / 1\,048\,576$ & Conversion des octets en mébioctets, arrondie à
+    trois décimales.\\
+    Somme DTM+TDM & Addition des deux estimations & Indicateur potentiellement double,
+    voir l'avertissement ci-dessous.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Avertissement sur la double estimation de la somme DTM+TDM}
+\texttt{to\_tdm()} renvoie le modèle de poids lui-même. Dans le bundle en mémoire,
+\texttt{weights} et \texttt{tdm} peuvent donc référencer le même objet. Or chaque appel à
+\texttt{sizeof()} repart d'un ensemble \texttt{seen} vide : si l'on additionne les résultats
+de plusieurs appels, les objets partagés (chaînes du vocabulaire, identifiants de documents,
+dictionnaires) peuvent être comptés plusieurs fois. La somme DTM+TDM est donc une
+\emph{estimation indicative} et non une mesure exacte de la mémoire économisée ou occupée.
+La sérialisation JSON, elle, écrit bien les deux représentations séparément.
+
+\section{Sérialisation et compatibilité avec la Phase 2}
+
+\subsection{Fichier de sortie}
+\texttt{save\_bundle()} écrit dans un chemin fixe :
+\path{data/indexes/reuters_phase1_index.json}. Le répertoire parent est créé si nécessaire.
+L'écriture est atomique : le contenu est d'abord écrit dans un fichier temporaire
+\texttt{.tmp}, puis remplacé par \texttt{replace()}. La fonction ne valide pas le bundle ;
+appelée sans génération préalable, elle peut donc écrire la valeur JSON \texttt{null}.
+
+\subsection{Contenu du bundle}
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Champs du bundle sérialisé.}
+  \label{tab:bundle}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.23\textwidth}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Champ} & \thd{Type} & \thd{Contenu}\\
+    \midrule
+    \texttt{format} & Chaîne & Valeur \texttt{reuters-ir-phase1}.\\
+    \texttt{version} & Entier & Version de schéma, actuellement 1.\\
+    \texttt{document\_count} & Entier & Nombre de documents $N$, documents vides compris.\\
+    \texttt{vocabulary\_size} & Entier & Taille $|V|$ du vocabulaire.\\
+    \texttt{total\_tokens} & Entier & Somme du nombre de tokens de tous les documents.\\
+    \texttt{document\_ids} & Liste & Identifiants des documents, dans l'ordre des modèles.\\
+    \texttt{vocabulary} & Liste & Vocabulaire trié.\\
+    \texttt{preprocessing} & Objet & Étapes retenues, sous \texttt{steps}.\\
+    \texttt{models} & Objet & Quatre modèles : \texttt{bow}, \texttt{f}, \texttt{tf},
+    \texttt{tfidf}.\\
+    \texttt{models.*.weights} & Objet & Modèle de poids d'origine.\\
+    \texttt{models.*.dtm} & Objet & Représentation termes $\times$ documents.\\
+    \texttt{models.*.tdm} & Objet & Représentation documents $\times$ termes.\\
+    \texttt{models.*.inverted} & Objet & Index inversé terme $\rightarrow$ postings.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Chargement}
+\texttt{load\_bundle()} lit le fichier JSON et vérifie que \texttt{format} vaut
+\texttt{reuters-ir-phase1} et que \texttt{version} vaut 1. Le module exécuté avec
+\texttt{python -m app.storage} ajoute deux contrôles : le vocabulaire doit être trié et les
+clés de \texttt{models} doivent être exactement \{\texttt{bow}, \texttt{f}, \texttt{tf},
+\texttt{tfidf}\}. Aucune route HTTP ne charge le bundle dans \texttt{STATE} : le chargement
+est une opération de vérification ou de reprise côté programme.
+
+\subsection{Préparation de la Phase 2}
+Le bundle constitue le contrat entre les deux phases. La Phase 2 pourra lire le format et la
+version, récupérer les identifiants de documents et le vocabulaire, choisir un modèle et sa
+représentation, puis construire les structures de recherche. Les étapes de prétraitement
+sont conservées pour que les requêtes soient transformées de la même manière que les
+documents. Le bundle contient les 4 modèles et les 12 structures dérivées ; il est toutefois
+volumineux, et un chargement complet en mémoire doit être planifié. La Phase 1 ne définit pas
+de migration de schéma au-delà du champ \texttt{version}.
+
+\section{Interface administrateur et workflow de l'API}
+
+\subsection{Structure de l'interface}
+L'interface est une page HTML unique servie par \texttt{GET /}. Elle est organisée en quatre
+zones.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Zones de l'interface administrateur.}
+  \label{tab:ui}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.30\textwidth}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Zone} & \thd{Contenu} & \thd{Action}\\
+    \midrule
+    1. Ingestion & Bouton de chargement et zone de résultat. & Appelle
+    \texttt{POST /api/dataset/load} et affiche les compteurs.\\
+    2. Configuration NLP & Liste des cinq étapes avec cases à cocher et boutons de
+    déplacement. & Construit la liste ordonnée \texttt{steps} envoyée à la génération.\\
+    3. Monitoring & Résultat du job et volumes. & Affiche le statut, le nombre de documents,
+    le vocabulaire et les tokens.\\
+    4. Persistance & Bouton de sauvegarde. & Appelle \texttt{POST /api/index/save} ; la
+    Phase 1 écrit le fichier côté serveur.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Routes de l'API}
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Routes exposées par l'application FastAPI.}
+  \label{tab:routes}
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Méthode} & \thd{Route} & \thd{Entrée} & \thd{Rôle}\\
+    \midrule
+    GET & \texttt{/} & --- & Sert la page administrateur.\\
+    GET & \texttt{/health} & --- & Vérification de disponibilité.\\
+    GET & \texttt{/api/state} & --- & Nombre de documents chargés et présence d'un index.\\
+    POST & \texttt{/api/dataset/load} & --- & Lit le corpus et remplit \texttt{STATE["docs"]}.\\
+    POST & \texttt{/api/dataset/clear} & --- & Réinitialise documents, bundle et jobs.\\
+    POST & \texttt{/api/index/generate} & \texttt{\{"steps": [...]\}} & Crée un job et lance
+    la génération en arrière-plan.\\
+    GET & \texttt{/api/jobs/\{job\_id\}} & --- & Retourne le statut et les statistiques du
+    job.\\
+    POST & \texttt{/api/index/save} & --- & Écrit le bundle courant dans le fichier JSON.\\
+    GET & \texttt{/api/metrics} & --- & Calcule les estimations mémoire du bundle courant.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Flux d'un job}
+\begin{enumerate}
+  \item L'interface envoie \texttt{POST /api/index/generate} avec la liste ordonnée des
+        étapes.
+  \item Le serveur crée un identifiant de job, enregistre le statut \texttt{queued} et
+        lance \texttt{\_run\_indexing()} avec \texttt{BackgroundTasks}.
+  \item Le job passe à \texttt{running}, applique le pipeline à chaque document, construit le
+        vocabulaire, les fréquences et les quatre modèles, puis ajoute les trois
+        représentations dérivées.
+  \item En cas de succès, le statut devient \texttt{done} avec le nombre de documents, la
+        taille du vocabulaire et le nombre total de tokens. En cas d'exception, le statut
+        devient \texttt{failed} avec le message d'erreur.
+  \item L'interface interroge \texttt{GET /api/jobs/\{job\_id\}} toutes les 600 ms jusqu'à
+        l'obtention de \texttt{done} ou \texttt{failed}.
+\end{enumerate}
+Une erreur de dataset absent ou de nom d'étape inconnu se produit dans le job : elle n'est
+pas renvoyée comme une erreur HTTP de la route de génération, mais apparaît dans le statut du
+job.
+
+\subsection{Politique du répertoire source}
+Le répertoire source est fixe et n'est pas configurable depuis l'interface. La Phase 1 ne
+propose ni téléversement, ni suppression, ni renommage des fichiers du corpus. La route
+\texttt{/api/dataset/clear} ne supprime que l'état en mémoire ; elle ne touche pas à
+\path{data/reuters/source}. Cette politique protège le corpus de référence et garantit que
+les résultats peuvent être reproduits à partir des mêmes fichiers.
+
+\section{Stratégie de test et de vérification}
+
+\subsection{Couverture}
+La Phase 1 ne contient pas de suite de tests automatisée : le répertoire \texttt{tests/} est
+vide. La stratégie consiste donc à vérifier chaque couche par des contrôles ciblés, puis à
+comparer les résultats à des calculs indépendants. Le tableau~\ref{tab:couverture} décrit les
+vérifications attendues.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Couverture fonctionnelle et vérifications prévues.}
+  \label{tab:couverture}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Niveau} & \thd{Objet} & \thd{Vérification}\\
+    \midrule
+    Ingestion & Fichiers, encodage, doublons, textes vides & Charger le corpus et contrôler
+    les compteurs renvoyés par l'API.\\
+    Pipeline & Cinq étapes et ordre & Tester chaque étape sur une chaîne courte, puis
+    vérifier l'effet d'une permutation.\\
+    Indexation & Vocabulaire, F, BoW, TF, IDF, TF-IDF & Comparer les sorties à un exemple
+    calculé à la main (section~\ref{sec:test-math}).\\
+    Orientations & DTM, TDM, index inversé & Vérifier la transposition et la cohérence des
+    postings.\\
+    Persistance & Sauvegarde et rechargement & Sauvegarder, puis exécuter
+    \texttt{python -m app.storage}.\\
+    API et interface & Routes, jobs, erreurs & Enchaîner chargement, génération, polling et
+    sauvegarde.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{\texorpdfstring{Test mathématique indépendant avec $D_1$, $D_2$ et $D_3$}{Test mathématique indépendant avec D1, D2 et D3}}
+\label{sec:test-math}
+Pour vérifier les formules sans dépendre du code, prenons trois documents après
+prétraitement :
+\begin{itemize}
+  \item $D_1$ : \texttt{information retrieval information} ;
+  \item $D_2$ : \texttt{retrieval system} ;
+  \item $D_3$ : document vide (aucun token).
+\end{itemize}
+Le nombre total de documents est $N=3$, car $D_3$ est conservé. Le vocabulaire est
+$\{\texttt{information}, \texttt{retrieval}, \texttt{system}\}$. Les fréquences, les
+fréquences documentaires, les IDF et les poids TF-IDF attendus sont donnés dans le
+tableau~\ref{tab:test-math}. Les TF nécessaires sont :
+\[
+\begin{aligned}
+\mathrm{TF}(\text{\texttt{information}},D_1) &= 1, &
+\mathrm{TF}(\text{\texttt{retrieval}},D_1) &= 0.5,\\
+\mathrm{TF}(\text{\texttt{retrieval}},D_2) &= 1, &
+\mathrm{TF}(\text{\texttt{system}},D_2) &= 1.
+\end{aligned}
+\]
+Le document $D_3$ n'a aucun poids.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Calcul indépendant des poids pour $D_1$, $D_2$ et $D_3$ ($N=3$).}
+  \label{tab:test-math}
+  \begin{tabularx}{\textwidth}{@{}l*{7}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Terme} & \thd{$F(D_1)$} & \thd{$F(D_2)$} & \thd{$F(D_3)$} & \thd{$DF$} &
+    \thd{IDF} & \thd{TF-IDF $D_1$} & \thd{TF-IDF $D_2$}\\
+    \midrule
+    \texttt{information} & 2 & 0 & 0 & 1 & 1.0986 & 1.0986 & 0\\
+    \texttt{retrieval} & 1 & 1 & 0 & 2 & 0.4055 & 0.2027 & 0.4055\\
+    \texttt{system} & 0 & 1 & 0 & 1 & 1.0986 & 0 & 1.0986\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ce test vérifie notamment que $D_3$ augmente $N$ sans augmenter aucun $DF$, que l'IDF de
+\texttt{retrieval} vaut $\ln(3/2)$ et que les poids TF-IDF sont bien calculés à partir du TF.
+Il sert de référence indépendante pour une future suite de tests automatisés.
+
+\subsection{Commandes de vérification}
+\begin{verbatim}
+# Lancer le serveur depuis la racine du depot
+PYTHONPATH=app .venv/bin/uvicorn app.main:app --reload
+
+# Verifier la disponibilite
+curl -s http://127.0.0.1:8000/health
+
+# Charger le corpus
+curl -s -X POST http://127.0.0.1:8000/api/dataset/load
+
+# Lancer une generation
+curl -s -X POST http://127.0.0.1:8000/api/index/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"steps":["tag_clean","normalize","stopwords","stem","lemmatize"]}'
+
+# Suivre le job (remplacer JOB_ID)
+curl -s http://127.0.0.1:8000/api/jobs/JOB_ID
+
+# Sauvegarder puis verifier le bundle
+curl -s -X POST http://127.0.0.1:8000/api/index/save
+python -m app.storage
+
+# Controle rapide de l'ingestion
+PYTHONPATH=app .venv/bin/python - <<'PY'
+from app.ingestion import load_documents
+d = load_documents()
+print(len(d['documents']), d['empty_text'])
+PY
+\end{verbatim}
+
+\subsection{Résultat des tests}
+\textbf{[À COMPLÉTER : date d'exécution, nombre de vérifications effectuées, résultats
+obtenus, anomalies rencontrées et corrections apportées.]}
+
+Les éléments à renseigner sont notamment le nombre de tests exécutés, le nombre d'échecs,
+les écarts observés sur le test mathématique et l'état final du bundle. Aucune valeur n'est
+inventée dans ce rapport.
+
+\section{Défis de développement et limitations}
+
+\subsection{Parseur SGML et fragilité des expressions régulières}
+Le corpus est du SGML, pas du XML strict. L'utilisation d'expressions régulières est
+rapide et lisible, mais elle suppose que chaque enregistrement suit le motif attendu. Une
+balise mal formée, un attribut absent ou une structure imbriquée inhabituelle peut faire
+perdre un document sans erreur explicite.
+
+\subsection{Encodage latin-1 et entités HTML}
+Le corpus est lu en latin-1, ce qui évite les erreurs de décodage mais impose de connaître
+l'encodage. Les entités HTML doivent être décodées avant la normalisation ; sinon elles
+produisent des tokens parasites. Le nettoyage actuel couvre les entités les plus courantes
+et les entités numériques, mais pas toutes les entités nommées possibles.
+
+\subsection{Imports, chemins et lancement du serveur}
+Le code mélange encore un import de paquet (\texttt{from app import \ldots}) et un import
+plat (\texttt{from utils import \ldots}). Le lancement exige donc
+\texttt{PYTHONPATH=app} depuis la racine. Un lancement depuis le répertoire \texttt{app/}
+casse les imports de paquet et le chemin du template. La correction propre consiste à
+convertir \path{app/nlp.py} en import de paquet, sans revenir aux imports plats.
+
+\subsection{État en mémoire et perte au rechargement}
+\texttt{STATE} est un dictionnaire global non persistant. Un redémarrage ou un rechargement
+du serveur perd le corpus chargé, le bundle et les jobs. L'utilisateur doit recharger le
+corpus et régénérer l'index. Le fichier JSON existe, mais aucune route ne le recharge dans
+l'application.
+
+\subsection{Coût mémoire de la génération d'index}
+La génération conserve simultanément le corpus, les listes de tokens, les quatre modèles,
+leurs trois représentations dérivées et les structures temporaires. Le coût est donc
+nettement supérieur à celui d'un seul modèle. Sur un poste limité, la génération peut être
+lente et consommer beaucoup de mémoire.
+
+\subsection{Taille du bundle et coût de chargement}
+Le bundle contient quatre modèles et douze structures dérivées, avec de nombreux
+dictionnaires imbriqués et des clés répétées. Il est volumineux et son chargement complet
+demande beaucoup de mémoire. La Phase 2 devra choisir une stratégie de lecture ciblée ou de
+streaming si elle ne peut pas tout charger.
+
+\subsection{Configuration du pipeline et reproductibilité}
+Le pipeline est configurable, mais l'ordre des étapes n'est pas contraint. Un nom d'étape
+inconnu provoque une erreur dans le job. Certaines combinaisons, comme la racinisation avant
+la lemmatisation, peuvent produire des formes inattendues. La reproductibilité repose donc
+sur l'enregistrement fidèle de \texttt{preprocessing.steps} et sur la conservation du corpus.
+
+\subsection{Tests, observabilité et sécurité}
+Il n'existe pas de suite de tests automatisée ni de journalisation structurée. Les erreurs de
+génération sont visibles uniquement dans le statut du job. L'API n'a pas d'authentification
+et suppose un usage local ou un réseau de confiance. L'interface n'appelle pas encore
+\texttt{/api/metrics} pour afficher les estimations mémoire.
+
+\medskip
+\noindent\textbf{Limitations connues :}
+\begin{itemize}
+  \item le parseur ne récupère que le texte et ignore les métadonnées Reuters ;
+  \item la politique de doublons est \emph{keep-first} et ne signale que le compteur ;
+  \item le répertoire source est fixe et aucun import par téléversement n'est proposé ;
+  \item l'état applicatif est perdu au redémarrage et le bundle n'est pas rechargé par l'API ;
+  \item la sauvegarde ne valide pas le bundle et peut écrire \texttt{null} sans génération ;
+  \item la génération et le chargement du bundle sont coûteux en mémoire ;
+  \item le pipeline n'utilise ni NLTK ni spaCy et reste volontairement simplifié ;
+  \item aucune suite de tests, aucun contrôle d'accès et aucune évaluation de pertinence ne
+        sont inclus dans la Phase 1.
+\end{itemize}
+
+\section{Installation, exécution et preuves de soumission}
+
+\subsection{Installation}
+L'environnement de travail est le répertoire \texttt{.venv} fourni avec le projet. Le
+\texttt{requirements.txt} est vide : il ne permet pas de reconstruire l'environnement à lui
+seul. Les dépendances déjà installées comprennent FastAPI, uvicorn, pydantic et pytest.
+
+\begin{verbatim}
+cd /chemin/vers/reuters-ir
+source .venv/bin/activate
+PYTHONPATH=app uvicorn app.main:app --reload
+\end{verbatim}
+
+\subsection{Exécution}
+Le serveur écoute par défaut sur \texttt{http://127.0.0.1:8000}. La page administrateur est
+servie par \texttt{GET /} et la route \texttt{GET /health} permet de vérifier que le serveur
+répond. Les routes d'API sont décrites dans la section 10.2.
+
+\subsection{Séquence de démonstration}
+\begin{enumerate}
+  \item Démarrer le serveur depuis la racine du projet.
+  \item Ouvrir \texttt{http://127.0.0.1:8000/} dans un navigateur.
+  \item Cliquer sur le chargement du dataset et vérifier les compteurs.
+  \item Activer, désactiver ou réordonner les étapes du pipeline.
+  \item Lancer la génération et attendre le statut \texttt{done} du job.
+  \item Sauvegarder le bundle et vérifier la réponse de la route.
+  \item Consulter \texttt{/api/metrics} et, si nécessaire, exécuter la validation du fichier
+        avec \texttt{python -m app.storage}.
+\end{enumerate}
+
+\subsection{Preuves du corpus}
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Preuves du corpus --- tableau 13.4.}
+  \label{tab:preuves-corpus}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.50\textwidth}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Élément vérifié} & \thd{Valeur}\\
+    \midrule
+    Nombre de fichiers \texttt{.sgm} présents & [À COMPLÉTER]\\
+    Nombre de documents extraits & [À COMPLÉTER]\\
+    Nombre de doublons détectés & [À COMPLÉTER]\\
+    Nombre de documents sans texte & [À COMPLÉTER]\\
+    Taille du répertoire source & [À COMPLÉTER]\\
+    Date et heure de l'ingestion & [À COMPLÉTER]\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Résultats mémoire}
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Résultats mémoire --- tableau 13.5.}
+  \label{tab:resultats-memoire}
+  \begin{tabularx}{\textwidth}{@{}l*{4}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Modèle} & \thd{DTM (MiB)} & \thd{TDM (MiB)} & \thd{Index inversé (MiB)} &
+    \thd{Somme indicative (MiB)}\\
+    \midrule
+    BoW & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER]\\
+    F & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER]\\
+    TF & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER]\\
+    TF-IDF & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER] & [À COMPLÉTER]\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La colonne \og Somme indicative \fg{} ne doit pas être interprétée comme une mesure exacte :
+elle additionne des estimations produites par des appels séparés à \texttt{sizeof()} et peut
+compter plusieurs fois les objets partagés (voir section 8.4).
+
+\subsection{Captures d'écran}
+Les six captures suivantes sont à insérer lors de la finalisation du rapport. Les appels
+d'insertion d'images sont commentés et remplacés par des cadres réservés.
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=0.92\linewidth]{captures/01-page-accueil.png}
+  \fbox{\parbox[c][3.0cm][c]{0.88\linewidth}{\centering Figure 1 --- Page d'accueil de
+  l'administrateur}}
+  \caption{Page d'accueil servie par \texttt{GET /}.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=0.92\linewidth]{captures/02-dataset-charge.png}
+  \fbox{\parbox[c][3.0cm][c]{0.88\linewidth}{\centering Figure 2 --- Dataset chargé et
+  compteurs d'ingestion}}
+  \caption{Résultat du chargement du corpus.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=0.92\linewidth]{captures/03-pipeline.png}
+  \fbox{\parbox[c][3.0cm][c]{0.88\linewidth}{\centering Figure 3 --- Configuration et
+  ordonnancement du pipeline}}
+  \caption{Étapes de prétraitement activables et déplaçables.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=0.92\linewidth]{captures/04-job-termine.png}
+  \fbox{\parbox[c][3.0cm][c]{0.88\linewidth}{\centering Figure 4 --- Job terminé et
+  statistiques de génération}}
+  \caption{Statut \texttt{done} et volumes de l'index.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=0.92\linewidth]{captures/05-sauvegarde.png}
+  \fbox{\parbox[c][3.0cm][c]{0.88\linewidth}{\centering Figure 5 --- Sauvegarde du bundle
+  JSON}}
+  \caption{Réponse de la route de sauvegarde.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=0.92\linewidth]{captures/06-validation.png}
+  \fbox{\parbox[c][3.0cm][c]{0.88\linewidth}{\centering Figure 6 --- Validation du bundle
+  et état de l'application}}
+  \caption{Contrôle final du bundle et de l'état.}
+\end{figure}
+
+\section{Conclusion}
+La Phase 1 met en place une chaîne complète, de l'ingestion du corpus Reuters-21578 à la
+production d'un bundle JSON contenant quatre modèles d'indexation et leurs représentations
+matricielles et inversées. L'interface administrateur permet de choisir et d'ordonner les
+étapes de prétraitement, de suivre un job de génération et de sauvegarder le résultat. Les
+formules, les orientations DTM/TDM, la politique de doublons et l'IDF non lissée sont
+documentées et vérifiables par un exemple indépendant.
+
+La Phase 1 reste volontairement limitée : elle ne traite pas les requêtes, ne mesure pas la
+pertinence et ne fournit pas encore de suite de tests automatisée. Les principaux axes de
+progression sont la robustesse du parseur, la réduction du coût mémoire, le rechargement du
+bundle et l'ajout de tests. Ces éléments préparent la Phase 2, qui pourra s'appuyer sur le
+format versionné et sur les structures déjà produites.
+
+\newpage
+\section*{Annexe A --- Organisation des fichiers}
+\addcontentsline{toc}{section}{Annexe A --- Organisation des fichiers}
+
+\begin{verbatim}
+reuters-ir/
+|-- AGENTS.md
+|-- rapport_phase1.tex
+|-- requirements.txt
+|-- app/
+|   |-- main.py
+|   |-- ingestion.py
+|   |-- nlp.py
+|   |-- indexing.py
+|   |-- storage.py
+|   |-- utils.py
+|   `-- templates/
+|       `-- admin.html
+|-- data/
+|   |-- reuters/
+|   |   `-- source/
+|   |       |-- reut2-000.sgm
+|   |       |-- ...
+|   |       `-- reut2-021.sgm
+|   `-- indexes/
+|       `-- reuters_phase1_index.json
+`-- tests/
+\end{verbatim}
+
+\newpage
+\section*{Annexe B --- Glossaire}
+\addcontentsline{toc}{section}{Annexe B --- Glossaire}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Glossaire des termes utilisés dans le rapport.}
+  \label{tab:glossaire}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}X@{}}
+    \toprule
+    \rowcolor{headblue}
+    \thd{Terme} & \thd{Définition}\\
+    \midrule
+    Corpus & Ensemble de documents utilisé comme base d'indexation et de recherche.\\
+    Document & Unité indexée, identifiée ici par un \texttt{NEWID} Reuters.\\
+    Token / terme & Unité de texte produite par le découpage, puis entrée du vocabulaire et
+    des modèles.\\
+    Vocabulaire & Ensemble trié et sans doublon des termes observés dans le corpus.\\
+    $F(t,d)$ & Nombre d'occurrences du terme $t$ dans le document $d$.\\
+    $DF(t)$ & Nombre de documents contenant au moins une fois le terme $t$.\\
+    $\mathrm{TF}(t,d)$ & Fréquence de $t$ dans $d$, normalisée par le maximum du document.\\
+    $\mathrm{IDF}(t)$ & $\ln(N/DF(t))$, sans lissage.\\
+    $\mathrm{TFIDF}(t,d)$ & Produit du TF et de l'IDF.\\
+    $\mathrm{BoW}(t,d)$ & Indicateur binaire de présence de $t$ dans $d$.\\
+    DTM / TDM & DTM : termes $\times$ documents ; TDM : documents $\times$ termes.\\
+    Index inversé & Dictionnaire terme $\rightarrow$ liste de postings (document, poids).\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Références}
+\addcontentsline{toc}{section}{Références}
+
+\begin{itemize}
+  \item Reuters-21578 Text Categorization Test Collection, distribution 1.0, 1987.
+  \item Salton, G. et Buckley, C. (1988). Term-weighting approaches in automatic text
+        retrieval. \emph{Information Processing \& Management}, 24(5), 513--523.
+  \item Porter, M. F. (1980). An algorithm for suffix stripping. \emph{Program}, 14(3),
+        130--137.
+  \item Documentation officielle de FastAPI : framework Python pour la construction d'API.
+  \item Python Software Foundation. Documentation de \texttt{sys.getsizeof}.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,152 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Reuters IR — Phase 1 Admin</title>
+  <style>
+    body { font-family: system-ui; max-width: 900px; margin: 2rem auto; }
+    section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }
+    button { margin: .25rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+    td, th { border: 1px solid #ccc; padding: .3rem .5rem; text-align: left; }
+    pre { background: #f4f4f4; padding: .5rem; overflow: auto; }
+  </style>
+</head>
+<body>
+<h1>Reuters-21578 — Phase 1 Administrator</h1>
+
+<section>
+  <h2>1. Dataset ingestion</h2>
+  <button onclick="loadDataset()">Load Reuters Dataset</button>
+  <pre id="loadOut">Not loaded.</pre>
+</section>
+
+<section>
+  <h2>2. NLP configuration</h2>
+  <ul id="steps"></ul>
+  <button onclick="genIndex()">Generate All Indexes</button>
+  <pre id="genOut">Not generated.</pre>
+</section>
+
+<section>
+  <h2>3. Monitoring</h2>
+  <div id="metrics">No metrics yet.</div>
+</section>
+
+<section>
+  <h2>4. Persistence</h2>
+  <button onclick="saveBundle()">Save / Download JSON</button>
+  <pre id="saveOut"></pre>
+</section>
+
+<section>
+  <h2>5. Configuration de la recherche (Phase 2)</h2>
+  <form id="cfgForm" onsubmit="saveCfg(event)">
+    <label>Taille max. requête (mots) :
+      <input id="mq" type="number" min="1" max="100" value="20" required>
+    </label><br>
+    <label>Fonction de matching :
+      <select id="mfn">
+        <option value="cosine">Cosinus</option>
+        <option value="dot">Produit scalaire</option>
+      </select>
+    </label><br>
+    <label>Top-K :
+      <input id="k" type="number" min="1" max="50" value="10" required>
+    </label><br>
+    <button type="submit">Enregistrer la configuration</button>
+  </form>
+  <pre id="cfgOut"></pre>
+</section>
+
+<script>
+async function loadCfg() {
+  const c = await (await fetch("/api/search/config")).json();
+  document.getElementById("mq").value  = c.max_query_length;
+  document.getElementById("mfn").value = c.matching_function;
+  document.getElementById("k").value   = c.top_k;
+}
+
+async function saveCfg(ev) {
+  ev.preventDefault();
+  const body = {
+    max_query_length: +document.getElementById("mq").value,
+    matching_function: document.getElementById("mfn").value,
+    top_k: +document.getElementById("k").value,
+  };
+  const r = await fetch("/api/search/config", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body),
+  });
+  document.getElementById("cfgOut").textContent =
+    JSON.stringify(await r.json(), null, 2);
+}
+
+loadCfg();
+</script>
+
+<script>
+const STAGES = ["tag_clean","normalize","stopwords","stem","lemmatize"];
+let order = [...STAGES];
+let enabled = new Set(STAGES);
+
+function renderSteps() {
+  const ul = document.getElementById("steps");
+  ul.innerHTML = "";
+  order.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <input type="checkbox" ${enabled.has(s) ? "checked" : ""}
+             onchange="toggle('${s}', this.checked)"> ${s}
+      <button onclick="move(${i}, -1)">↑</button>
+      <button onclick="move(${i}, +1)">↓</button>`;
+    ul.appendChild(li);
+  });
+}
+function toggle(s, on) { on ? enabled.add(s) : enabled.delete(s); }
+function move(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  renderSteps();
+}
+renderSteps();
+
+async function loadDataset() {
+  const r = await fetch("/api/dataset/load", {method: "POST"});
+  document.getElementById("loadOut").textContent = JSON.stringify(await r.json(), null, 2);
+}
+
+async function genIndex() {
+  const steps = order.filter(s => enabled.has(s));
+  const r = await fetch("/api/index/generate", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({steps}),
+  });
+  const {job_id} = await r.json();
+  document.getElementById("genOut").textContent = "Job " + job_id + " — polling…";
+
+  while (true) {
+    await new Promise(r => setTimeout(r, 600));
+    const s = await (await fetch("/api/jobs/" + job_id)).json();
+    if (s.status === "done" || s.status === "failed") {
+      document.getElementById("genOut").textContent = JSON.stringify(s, null, 2);
+      document.getElementById("metrics").innerHTML =
+        `<p>Documents: ${s.document_count}</p>
+         <p>Vocabulary: ${s.vocabulary_size}</p>
+         <p>Tokens: ${s.total_tokens}</p>
+         <p><em>Memory estimates: read from /api/index/save response or a metrics route.</em></p>`;
+      break;
+    }
+  }
+}
+
+async function saveBundle() {
+  const r = await fetch("/api/index/save", {method: "POST"});
+  document.getElementById("saveOut").textContent = JSON.stringify(await r.json(), null, 2);
+}
+</script>
+</body>
+</html>

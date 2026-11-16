@@ -6,3 +6,4 @@ data/indexes/reuters_phase1_index.json
 !data/config/
 !data/indexes/
 .commandcode/
+.commandcode/*

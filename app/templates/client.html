@@ -1,73 +1,439 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Reuters-21578 — Recherche</title>
-  <style>
-    body { font-family: system-ui; max-width: 780px; margin: 2rem auto; }
-    .cfg { font-size: .9em; color: #555; margin-bottom: 1rem; }
-    input[type=text] { width: 70%; padding: .4rem; }
-    button { padding: .4rem .8rem; }
-    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
-    td, th { border: 1px solid #ddd; padding: .3rem .5rem; text-align: left; }
-    .err { color: #b00; }
-    .empty { color: #555; font-style: italic; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User</title>
+<link rel="icon" type="image/x-icon" href="/static/favicon.ico?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* VS Code "Dark Modern" palette */
+:root{
+  --editor:#1f1f1f; --chrome:#181818; --raised:#202020;
+  --border:#2b2b2b; --input:#313131; --input-border:#3c3c3c;
+  --hover:#2a2d2e; --selection:#04395e;
+  --text:#cccccc; --muted:#9d9d9d; --dim:#6e7681;
+  --accent:#0078d4; --accent-hover:#026ec1; --link:#4daafc;
+  --ok:#73c991; --err:#f14c4c;
+  --num:#b5cea8; --ident:#9cdcfe;
+  --ui:"Google Sans Code","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Google Sans Code","Cascadia Mono","SFMono-Regular",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--editor);color:var(--text);font:13px/1.45 var(--ui);
+  display:grid;grid-template-rows:35px 1fr 22px;min-height:100vh}
+:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+
+/* Scrollbars: match the dark workbench instead of the OS default */
+*{scrollbar-width:thin;scrollbar-color:#454545 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#454545;border:2px solid transparent;
+  background-clip:padding-box;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#565656;border:2px solid transparent;
+  background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* Title bar */
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:0 12px;
+  background:var(--chrome);border-bottom:1px solid var(--border);font-size:13px}
+.titlebar .name{color:var(--text)}
+.titlebar .name span{color:var(--muted)}
+
+/* Badges */
+.badge{font:12px var(--mono);padding:1px 8px;border:1px solid var(--input-border);
+  color:var(--muted);border-radius:2px}
+.badge.ok{color:var(--ok);border-color:rgba(115,201,145,.45)}
+.badge.err{color:var(--err);border-color:rgba(241,76,76,.5)}
+.badge:empty{display:none}
+
+/* Workbench: sidebar + editor */
+.workbench{display:grid;grid-template-columns:280px 1fr;min-height:0}
+.sidebar{background:var(--chrome);border-right:1px solid var(--border);overflow:auto;
+  padding:12px 0}
+.side-section{padding:0 14px 16px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.side-section h2{margin:0 0 10px;font-size:11px;font-weight:600;color:var(--muted);
+  letter-spacing:.02em}
+
+/* Form fields */
+.field{display:block;margin-bottom:10px}
+.field[hidden]{display:none}
+.field>span{display:block;margin-bottom:4px;color:var(--muted);font-size:12px}
+textarea,input[type=number]{font:13px var(--ui);color:var(--text);background:var(--input);
+  border:1px solid var(--input-border);border-radius:2px;padding:5px 6px;width:100%}
+textarea{min-height:76px;resize:vertical;line-height:1.45}
+.sidebar select{min-width:0;width:100%}
+
+/* Buttons */
+.btn{appearance:none;font:13px var(--ui);color:var(--text);background:var(--input);
+  border:1px solid var(--input-border);border-radius:2px;padding:4px 12px;cursor:pointer;
+  min-height:26px}
+.btn:hover:not(:disabled){background:#3c3c3c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;
+  padding:6px 12px;min-height:30px}
+.btn.primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.icon{padding:0 7px;min-height:22px;font-size:12px;background:transparent;border-color:transparent}
+.btn.icon:hover:not(:disabled){background:var(--hover);border-color:var(--input-border)}
+.btn.small{min-height:22px;padding:0 8px;font-size:12px}
+
+/* Key-value stats (sidebar) */
+.kv{margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font:12px var(--mono);color:var(--text);text-align:right;word-break:break-word}
+
+/* Messages */
+.msg{margin-top:10px;padding:6px 8px;border-left:2px solid var(--muted);
+  background:rgba(255,255,255,.03);font-size:12px;display:none}
+.msg.show{display:block}
+.msg.ok{border-left-color:var(--ok);color:var(--ok)}
+.msg.err{border-left-color:var(--err);color:var(--err)}
+
+/* Editor area */
+.editor{display:grid;grid-template-rows:auto auto 1fr;min-width:0;min-height:0}
+.tabbar{display:flex;align-items:stretch;height:35px;background:var(--chrome);
+  border-bottom:1px solid var(--border)}
+.tab{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--editor);
+  border-top:1px solid var(--accent);border-right:1px solid var(--border);
+  color:var(--text);font:12.5px var(--mono)}
+.tab .muted{color:var(--muted)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-bottom:1px solid var(--border)}
+.toolbar .left{display:flex;align-items:center;gap:12px;min-width:0}
+select{font:13px var(--ui);color:var(--text);background:var(--input);
+  border:1px solid var(--input-border);border-radius:2px;padding:3px 6px;min-height:26px;min-width:280px}
+select:disabled{opacity:.5}
+#resultCount{font:12px var(--mono);color:var(--muted)}
+#tokens{font:12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:60%}
+
+/* Table */
+.tablewrap{overflow:auto;min-height:0;background:var(--editor)}
+table{border-collapse:separate;border-spacing:0;font:12.5px var(--mono);width:max-content;min-width:100%}
+th,td{padding:3px 10px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);
+  white-space:nowrap;line-height:20px}
+thead th{position:sticky;top:0;z-index:2;background:var(--raised);color:var(--ident);
+  font-weight:400;text-align:right}
+tbody th{position:sticky;left:0;z-index:1;background:var(--raised);color:var(--ident);
+  font-weight:400;text-align:left}
+thead th:first-child{left:0;z-index:3;text-align:left;color:var(--muted)}
+tbody tr:hover>*{background:var(--hover)}
+td{text-align:right;color:var(--num)}
+td.zero{color:var(--dim)}
+td.nz{color:var(--num)}
+th.list,td.list{text-align:left}
+td.empty,tbody td.empty{text-align:left;color:var(--muted);font-family:var(--ui);padding:14px 10px}
+td.snippet{color:var(--muted);max-width:520px}
+.snippet-text{display:inline-block;max-width:520px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;vertical-align:bottom}
+
+/* Status bar */
+.statusbar{display:flex;align-items:stretch;background:var(--chrome);border-top:1px solid var(--border);
+  font:12px var(--ui);color:var(--muted)}
+.statusbar .item{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.statusbar .item.accent{background:var(--accent);color:#fff}
+.statusbar .item.accent:empty{display:none}
+
+/* Narrow screens: sidebar above content */
+@media (max-width:900px){
+  body{grid-template-rows:35px auto 22px}
+  .workbench{grid-template-columns:1fr}
+  .sidebar{border-right:0;border-bottom:1px solid var(--border)}
+  select{min-width:0;width:100%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
 </head>
 <body>
-<h1>Recherche Reuters-21578</h1>
-<div class="cfg" id="cfg">Chargement de la configuration…</div>
 
-<form onsubmit="onSearch(event)">
-  <input id="q" type="text" placeholder="ex. oil prices, interest rate" autofocus>
-  <button type="submit">Rechercher</button>
-</form>
+<header class="titlebar">
+  <div class="name"><span></span>User</div>
+  <span id="status" class="badge">Loading…</span>
+</header>
 
-<div id="out"></div>
+<div class="workbench">
+  <aside class="sidebar">
+    <section class="side-section">
+      <h2>Query</h2>
+      <form id="searchForm">
+        <label class="field">
+          <span>Query</span>
+          <textarea id="query" rows="4" maxlength="500" placeholder="e.g. oil prices rise" autofocus></textarea>
+        </label>
+
+        <label class="field">
+          <span>Model</span>
+          <select id="model" aria-label="Model">
+            <option value="F">F (Raw frequency)</option>
+            <option value="TF">TF (Normalized frequency)</option>
+            <option value="IDF">IDF (Inverse frequency)</option>
+            <option value="TFIDF">TFIDF (TF × IDF)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Similarity function</span>
+          <select id="fn" aria-label="Similarity function">
+            <option value="cosine">cosine (Cosine)</option>
+            <option value="dot">dot (Dot product)</option>
+            <option value="boolean">boolean (Boolean)</option>
+          </select>
+        </label>
+
+        <label class="field" id="modeField" hidden>
+          <span>Mode</span>
+          <select id="mode" aria-label="Boolean mode">
+            <option value="or">or (at least one term)</option>
+            <option value="and">and (all terms)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Number of results</span>
+          <input id="topk" type="number" min="1" max="100" value="10" required aria-label="Number of results">
+        </label>
+
+        <button class="btn primary" id="btnSearch" type="submit">Search</button>
+      </form>
+      <div class="msg" id="searchMsg"></div>
+    </section>
+
+    <section class="side-section">
+      <h2>Index</h2>
+      <dl class="kv" id="indexStats">
+        <dt>Documents</dt><dd>—</dd>
+        <dt>Vocabulary</dt><dd>—</dd>
+      </dl>
+    </section>
+  </aside>
+
+  <main class="editor">
+    <div class="tabbar">
+      <div class="tab"><span id="tabName">Search</span></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="left">
+        <span id="resultCount">0 results</span>
+        <span id="tokens"></span>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="list">#</th>
+            <th class="list">NEWID</th>
+            <th>Score</th>
+            <th>Terms</th>
+            <th class="list">Snippet</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td class="empty" colspan="5">Enter a query, then click Search.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<footer class="statusbar">
+  <span class="item accent" id="sbIndex">No index</span>
+  <span class="item" id="sbDocs"></span>
+  <span class="item" id="sbSearch"></span>
+</footer>
 
 <script>
-async function loadCfg() {
-  const r = await fetch("/api/search/config");
-  const c = await r.json();
-  document.getElementById("cfg").textContent =
-    `Fonction : ${c.matching_function} · Top-${c.top_k} · `
-    + `max ${c.max_query_length} mots`;
-  window.__cfg = c;
+const $ = id => document.getElementById(id);
+
+const MODEL_LABELS = {
+  F: "F (Raw frequency)",
+  TF: "TF (Normalized frequency)",
+  IDF: "IDF (Inverse frequency)",
+  TFIDF: "TFIDF (TF × IDF)",
+};
+const FUNCTION_LABELS = {
+  cosine: "cosine (Cosine)",
+  dot: "dot (Dot product)",
+  boolean: "boolean (Boolean)",
+};
+const MODE_LABELS = {
+  or: "or (at least one term)",
+  and: "and (all terms)",
+};
+
+const EMPTY_NO_INDEX = "No index loaded. Generate the index from the administration page.";
+const EMPTY_INITIAL = "Enter a query, then click Search.";
+
+let options = null;
+let searching = false;
+
+const fmt = n => Number(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const type = r.headers.get("content-type") || "";
+  const body = type.includes("json") ? await r.json().catch(() => null) : null;
+  if (!r.ok) {
+    const detail = body && body.detail;
+    let text = r.statusText || "Error";
+    if (typeof detail === "string") text = detail;
+    else if (Array.isArray(detail) && detail.length && detail[0].msg) text = detail[0].msg;
+    throw new Error(text);
+  }
+  return body;
 }
 
-async function onSearch(ev) {
-  ev.preventDefault();
-  const q = document.getElementById("q").value;
-  const out = document.getElementById("out");
-  out.innerHTML = "Recherche…";
-  const r = await fetch("/api/search", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({ query: q }),
+function showMsg(kind, text) {
+  const el = $("searchMsg");
+  if (!text) {
+    el.className = "msg";
+    el.textContent = "";
+    return;
+  }
+  el.className = "msg show " + kind;
+  el.textContent = text;
+}
+
+function setEmpty(text) {
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.className = "empty";
+  td.colSpan = 5;
+  td.textContent = text;
+  tr.appendChild(td);
+  $("tbody").replaceChildren(tr);
+}
+
+function fillSelect(el, values, labels) {
+  el.innerHTML = "";
+  values.forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = labels[value] || value;
+    el.appendChild(option);
   });
-  const data = await r.json();
-
-  if (data.error) {
-    out.innerHTML = `<p class="err">Erreur : ${data.error}</p>`;
-    return;
-  }
-  if (!data.results || data.results.length === 0) {
-    out.innerHTML = `<p class="empty">Aucun document pertinent.</p>`;
-    return;
-  }
-  const rows = data.results.map((x, i) =>
-    `<tr><td>${i+1}</td><td>${x.doc_id}</td><td>${x.score}</td></tr>`
-  ).join("");
-  out.innerHTML = `
-    <p>${data.results.length} résultat(s) · modèle ${data.model} · ${data.matching_function}</p>
-    <table>
-      <thead><tr><th>#</th><th>NEWID</th><th>Score</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  `;
 }
 
-loadCfg();
+function toggleMode() {
+  $("modeField").hidden = $("fn").value !== "boolean";
+}
+
+function setIndexState(ready, documentCount, vocabularySize) {
+  const badge = $("status");
+  badge.textContent = ready ? "" : "No index";
+  badge.className = "badge";
+
+  $("sbIndex").textContent = ready ? "" : "No index";
+  $("sbDocs").textContent = ready ? `${fmt(documentCount)} documents` : "";
+  $("indexStats").innerHTML = ready
+    ? `<dt>Documents</dt><dd>${fmt(documentCount)}</dd>` +
+      `<dt>Vocabulary</dt><dd>${fmt(vocabularySize)}</dd>`
+    : `<dt>Documents</dt><dd>—</dd><dt>Vocabulary</dt><dd>—</dd>`;
+}
+
+function render(data) {
+  showMsg("", "");
+  $("tabName").textContent = `Results · ${data.model} · ${data.function}`;
+  $("resultCount").textContent =
+    `${fmt(data.total_matches)} ${data.total_matches === 1 ? "result" : "results"}`;
+  $("tokens").textContent = data.query_tokens.length ? data.query_tokens.join(" ") : "—";
+  $("sbSearch").textContent = `${data.model} · ${data.function}`;
+
+  if (!data.results.length) {
+    setEmpty(data.message || "No documents match the query.");
+    return;
+  }
+
+  $("tbody").innerHTML = data.results.map(r => `
+    <tr>
+      <td class="list">${r.rank}</td>
+      <td class="list">${esc(r.doc_id)}</td>
+      <td>${Number(r.score).toFixed(4)}</td>
+      <td>${r.matched}</td>
+      <td class="snippet"><span class="snippet-text">${esc(r.snippet || "")}</span></td>
+    </tr>`).join("");
+}
+
+async function load() {
+  try {
+    const [opts, state] = await Promise.all([
+      api("/api/search/options"),
+      api("/api/state"),
+    ]);
+    options = opts;
+    fillSelect($("model"), opts.models, MODEL_LABELS);
+    fillSelect($("fn"), opts.functions, FUNCTION_LABELS);
+    fillSelect($("mode"), opts.boolean_modes, MODE_LABELS);
+    $("topk").max = opts.max_top_k;
+    $("topk").value = opts.default_top_k;
+    setIndexState(state.index_ready, state.document_count, state.vocabulary_size);
+    toggleMode();
+    if (!state.index_ready) setEmpty(EMPTY_NO_INDEX);
+  } catch (e) {
+    showMsg("err", e.message);
+  }
+}
+
+$("fn").addEventListener("change", toggleMode);
+
+$("query").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    $("searchForm").requestSubmit();
+  }
+});
+
+$("searchForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (searching) return;
+
+  const query = $("query").value;
+  if (!query.trim()) {
+    showMsg("err", "Enter a query.");
+    $("query").focus();
+    return;
+  }
+
+  const payload = {
+    query,
+    model: $("model").value,
+    function: $("fn").value,
+    top_k: Number($("topk").value) || (options ? options.default_top_k : 10),
+  };
+  if (payload.function === "boolean") payload.boolean_mode = $("mode").value;
+
+  const button = $("btnSearch");
+  searching = true;
+  button.disabled = true;
+  showMsg("", "");
+
+  try {
+    const data = await api("/api/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    render(data);
+  } catch (error) {
+    showMsg("err", error.message);
+  } finally {
+    searching = false;
+    button.disabled = false;
+  }
+});
+
+load();
 </script>
 </body>
 </html>

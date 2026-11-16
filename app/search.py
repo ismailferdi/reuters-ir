@@ -1,121 +1,170 @@
-from itertools import count
-import math
+from __future__ import annotations
+
+from typing import Final
+
+import numpy as np
+
 from app import nlp
+from app.similarity import (
+    boolean_scores,
+    cosine_scores,
+    doc_norms,
+    dot_scores,
+    presence,
+)
+from app.storage import LoadedIndex
+
+MODELS: Final = ("F", "TF", "IDF", "TFIDF")
+FUNCTIONS: Final = ("cosine", "dot", "boolean")
+BOOLEAN_MODES: Final = ("or", "and")
+DEFAULT_TOP_K: Final = 10
+MAX_TOP_K: Final = 100
+
+NO_VOCAB_MESSAGE: Final = (
+    "Aucun terme de la requête n'appartient au vocabulaire."
+)
+NO_MATCH_MESSAGE: Final = "Aucun document ne correspond à la requête."
 
 
 class Searcher:
-
-    def __init__(self, bundle):
-        self.bundle = bundle
-        self.vocab = set(bundle['vocabulary'])
-        self.steps = bundle["preprocessing"]["steps"]
-        self.models = bundle['models']
-        self.doc_ids = bundle['document_ids']
-        self.N = bundle['document_count']
-
-        self._norms = {}
-
-    def preprocess(self, text):
-        return nlp.run_pipeline(text, self.steps)
-
-    def weight_query(self, tokens, model_name):
-        counts = {}
-        for t in tokens:
-            for t in self.vocab:
-                counts[t] = counts.get(t, 0) + 1
-        if not counts:
-            return {}
-
-        if model_name == "bow":
-            return {t: 1 for t in counts}
-        if model_name == "f":
-            return dict(counts)
-
-        mx = max(counts.values())
-        if model_name == "tf":
-            return {t: v / mx for t, v in counts.items()}
-
-        if model_name == "tfidf":
-            out = {}
-            inv_f = self.models["f"]["inverted"]
-            for t, c in counts.items():
-                tf = c / mx
-                df = len(inv_f.get(t, []))
-                if df > 0:
-                    idf = math.log(self.N / df)
-                    if idf > 0:
-                        out[t] = tf * idf
-            return out
-
-        raise ValueError(f"unknown model: {model_name}")
-
-
-    def _get_norms(self, model_name):
-        if model_name in self._norms:
-            return self._norms[model_name]
-        weights = self.models[model_name]["weights"]
-        norms = {
-            d: math.sqrt(sum(w * w for w in terms.values()))
-            for d, terms in weights.items()
+    def __init__(self, index: LoadedIndex):
+        self.index = index
+        self.doc_ids = index.doc_ids
+        self.vocab = index.vocab
+        self.idf = index.idf
+        self.tables = index.tables
+        self.steps = index.manifest.get("preprocessing", {}).get("steps", [])
+        self.term_ids = {term: i for i, term in enumerate(self.vocab)}
+        self.norms = {
+            model: doc_norms(index.tables[model]["docs_terms"])
+            for model in MODELS
         }
-        self._norms[model_name] = norms
-        return norms
+        self.presence = presence(index.tables["F"]["docs_terms"])
 
+    def search(
+        self,
+        query: str,
+        model: str,
+        function: str,
+        top_k: int = DEFAULT_TOP_K,
+        boolean_mode: str = "or",
+    ) -> dict:
+        if model not in MODELS:
+            raise ValueError("Modèle invalide.")
+        if function not in FUNCTIONS:
+            raise ValueError("Fonction de similarité invalide.")
+        if boolean_mode not in BOOLEAN_MODES:
+            raise ValueError("Mode booléen invalide.")
+        if not isinstance(top_k, int) or isinstance(top_k, bool) or not 1 <= top_k <= MAX_TOP_K:
+            raise ValueError(
+                f"Le nombre de résultats doit être compris entre 1 et {MAX_TOP_K}."
+            )
 
-    def _score(self, qw, doc, model_name, function):
-        dw = self.models[model_name]["weights"].get(doc, {})
-        dot = sum(qw[t] * dw.get(t, 0.0) for t in qw)
+        tokens = nlp.run_pipeline(query, self.steps)
+        counts: dict[str, int] = {}
+        unknown: list[str] = []
+        unknown_seen: set[str] = set()
 
-        if function == "dot":
-            return dot
+        for token in tokens:
+            term_id = self.term_ids.get(token)
+            if term_id is None:
+                if token not in unknown_seen:
+                    unknown_seen.add(token)
+                    if len(unknown) < 20:
+                        unknown.append(token)
+                continue
+            counts[token] = counts.get(token, 0) + 1
 
-        if function == "cosine":
-            qnorm = math.sqrt(sum(v * v for v in qw.values()))
-            dnorm = self._get_norms(model_name).get(doc, 0.0)
-            if qnorm == 0.0 or dnorm == 0.0:
-                return 0.0
-            return dot / (qnorm * dnorm)
-
-        raise ValueError(f"unknown matching_function: {function}")
-
-
-    def search(self, query: str, max_words, function, top_k, model_name="tfidf"):
-        raw_words = query.split()
-        if not raw_words:
-            return {"error": "empty query"}
-
-        if len(raw_words) > max_words:
-            return {
-                "error": f"query exceeds {max_words} words "
-                         f"(got {len(raw_words)})"
-            }
-
-        tokens = self.preprocess(query)
-        qw = self.weight_query(tokens, model_name)
-        if not qw:
-            return {
-                "query_tokens": tokens,
-                "query_weights": {},
-                "results": [],
-                "info": "no in-vocabulary term after preprocessing",
-            }
-
-        scored = []
-        for doc in self.doc_ids:
-            s = self._score(qw, doc, model_name, function)
-            if s > 0.0:
-                scored.append((doc, s))
-
-        scored.sort(key=lambda x: -x[1])
-        top = scored[:top_k]
-
-        return {
+        query_terms = list(counts)
+        common = {
+            "model": model,
+            "function": function,
+            "boolean_mode": boolean_mode if function == "boolean" else None,
             "query_tokens": tokens,
-            "query_weights": qw,
-            "model": model_name,
-            "matching_function": function,
-            "top_k": top_k,
-            "results": [
-                {"doc_id": d, "score": round(s, 6)} for d, s in top
-            ],
+            "query_terms": query_terms,
+            "unknown_tokens": unknown,
         }
+
+        if not counts:
+            common.update(
+                total_matches=0,
+                results=[],
+                message=NO_VOCAB_MESSAGE,
+            )
+            return common
+
+        cmax = max(counts.values())
+        q_ids = np.fromiter(
+            (self.term_ids[term] for term in query_terms),
+            dtype=np.int64,
+            count=len(query_terms),
+        )
+
+        if function == "boolean":
+            scores = boolean_scores(self.presence, q_ids, boolean_mode)
+        else:
+            q = np.zeros(len(self.vocab), dtype=np.float64)
+            for term, count in counts.items():
+                term_id = self.term_ids[term]
+                if model == "F":
+                    weight = float(count)
+                elif model == "TF":
+                    weight = count / cmax
+                elif model == "IDF":
+                    weight = float(self.idf[term_id])
+                else:
+                    weight = (count / cmax) * float(self.idf[term_id])
+                q[term_id] = weight
+
+            D = self.tables[model]["docs_terms"]
+            if function == "cosine":
+                scores = cosine_scores(D, q, self.norms[model])
+            else:
+                scores = dot_scores(D, q)
+
+        q_presence = np.zeros(len(self.vocab), dtype=np.float64)
+        q_presence[q_ids] = 1.0
+        matched = np.rint(
+            np.asarray(self.presence @ q_presence).ravel()
+        ).astype(np.int64)
+
+        candidates = np.flatnonzero(scores > 0.0)
+        total_matches = int(candidates.size)
+
+        if total_matches == 0:
+            common.update(
+                total_matches=0,
+                results=[],
+                message=NO_MATCH_MESSAGE,
+            )
+            return common
+
+        if total_matches > top_k:
+            kth = total_matches - top_k
+            cut = np.argpartition(scores[candidates], kth)[kth]
+            threshold = scores[candidates[cut]]
+            candidates = candidates[scores[candidates] >= threshold]
+
+        order = np.lexsort((
+            candidates,
+            -matched[candidates],
+            -scores[candidates],
+        ))
+        selected = candidates[order[:top_k]]
+
+        results = [
+            {
+                "rank": rank,
+                "doc_id": self.doc_ids[int(doc_id)],
+                "score": round(float(scores[int(doc_id)]), 6),
+                "matched": int(matched[int(doc_id)]),
+            }
+            for rank, doc_id in enumerate(selected.tolist(), 1)
+        ]
+
+        common.update(
+            total_matches=total_matches,
+            results=results,
+            message=None,
+        )
+        return common

@@ -1,168 +1,294 @@
 import uuid
-from pathlib import Path
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, BackgroundTasks
+from pathlib import Path
+from typing import Literal
+
+import numpy as np
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-from app import ingestion, nlp, indexing, storage
-from app import search as search_mod
-from app import config_store
+from app import indexing, ingestion, nlp, storage
+from app.search import Searcher
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = ROOT / "app" / "templates" / "admin.html"
+CLIENT_TEMPLATE = ROOT / "app" / "templates" / "client.html"
+STATIC_DIR = ROOT / "app" / "static"
+MAX_PAGE = 200
+
+STATE: dict = {"docs": None, "index": None, "searcher": None, "index_error": None, "jobs": {}}
 
 
-STATE = {"docs": None, "bundle": None, "jobs": {}}
+def _set_index(index) -> None:
+    """Keep the index and its searcher in sync."""
+    searcher = Searcher(index) if index is not None else None
+    STATE["index"] = index
+    STATE["searcher"] = searcher
+
 
 @asynccontextmanager
-async def lifespan(app):
+async def lifespan(app: FastAPI):
     try:
-        STATE["bundle"] = storage.load_bundle()
-        STATE["searcher"] = search_mod.Searcher(STATE["bundle"])
+        _set_index(storage.load_index())
     except FileNotFoundError:
-        STATE["bundle"] = None
-        STATE["searcher"] = None
+        pass
+    except Exception as exc:  # unreadable index: start without it and report why
+        STATE["index_error"] = str(exc)
     yield
 
-app = FastAPI(title="Reuters IR — Phase 1", lifespan=lifespan)
 
-class GenRequest(BaseModel):
-    steps: list[str]
+app = FastAPI(title="Reuters IR — Administration", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-class SearchReq(BaseModel):
-    query: str
 
-class SearchCfg(BaseModel):
-    max_query_length: int
-    matching_function: str
-    top_k: int
+class GenerateRequest(BaseModel):
+    steps: list[str] = Field(default_factory=list)
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+    model: Literal["F", "TF", "IDF", "TFIDF"]
+    function: Literal["cosine", "dot", "boolean"]
+    boolean_mode: Literal["or", "and"] = "or"
+    top_k: int = Field(default=10, ge=1, le=100)
+
+
+@app.get("/", response_class=HTMLResponse)
+def admin_page():
+    return TEMPLATE.read_text(encoding="utf-8")
+
+
+@app.get("/search", response_class=HTMLResponse)
+def search_page():
+    return CLIENT_TEMPLATE.read_text(encoding="utf-8")
+
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
+
 @app.get("/api/state")
 def state():
+    idx = STATE["index"]
     return {
         "loaded_documents": len(STATE["docs"]["documents"]) if STATE["docs"] else 0,
-        "index_ready": STATE["bundle"] is not None,
+        "index_ready": idx is not None,
+        "index_error": STATE["index_error"],
+        "document_count": len(idx.doc_ids) if idx else 0,
+        "vocabulary_size": len(idx.vocab) if idx else 0,
+        "steps": idx.manifest.get("preprocessing", {}).get("steps", []) if idx else [],
     }
+
 
 @app.post("/api/dataset/load")
 def load_dataset():
-    STATE["docs"] = ingestion.load_documents()
-    d = STATE["docs"]
-    return {"files": d["files"], "documents": len(d["documents"]),
-            "duplicates": d["duplicates"], "empty_text": d["empty_text"]}
-
-@app.post("/api/index/generate")
-def generate(req: GenRequest, bg: BackgroundTasks):
-    job_id = str(uuid.uuid4())
-    STATE["jobs"][job_id] = {"status": "queued"}
-    bg.add_task(_run_indexing, job_id, req.steps)
-    return {"job_id": job_id}
-
-def _run_indexing(job_id, steps):
-    STATE["jobs"][job_id]["status"] = "running"
     try:
-        docs = STATE["docs"]["documents"]
-        token_lists = {d: nlp.run_pipeline(t, steps) for d, t in docs.items()}
-        vocab = indexing.build_vocabulary(token_lists)
-        freqs, df = indexing.build_frequencies(token_lists, vocab)
-        N = len(token_lists)
+        docs = ingestion.load_documents()
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    STATE["docs"] = docs
+    return {
+        "files": docs["files"],
+        "documents": len(docs["documents"]),
+        "duplicates": docs["duplicates"],
+        "empty_text": docs["empty_text"],
+    }
 
-        models = {
-            "bow":   indexing.build_bow(freqs),
-            "f":     indexing.build_f(freqs),
-            "tf":    indexing.build_tf(freqs),
-        }
-        models["tfidf"] = indexing.build_tfidf(models["tf"], df, N)
-
-        bundle = {
-            "format": "reuters-ir-phase1",
-            "version": 1,
-            "document_count": N,
-            "vocabulary_size": len(vocab),
-            "total_tokens": sum(len(v) for v in token_lists.values()),
-            "document_ids": list(token_lists.keys()),
-            "vocabulary": vocab,
-            "preprocessing": {"steps": steps},
-            "models": {},
-        }
-        for name, m in models.items():
-            bundle["models"][name] = {
-                "weights":  m,
-                "dtm":      indexing.to_dtm(m, vocab),
-                "tdm":      indexing.to_tdm(m),
-                "inverted": indexing.to_inverted(m, vocab),
-            }
-
-        STATE["bundle"] = bundle
-        STATE["jobs"][job_id] = {
-            "status": "done",
-            "document_count": N,
-            "vocabulary_size": len(vocab),
-            "total_tokens": bundle["total_tokens"],
-        }
-    except Exception as e:
-        STATE["jobs"][job_id] = {"status": "failed", "error": str(e)}
-
-@app.get("/api/jobs/{job_id}")
-def job(job_id: str):
-    return STATE["jobs"].get(job_id, {"status": "unknown"})
 
 @app.post("/api/dataset/clear")
-def clear():
-    STATE.update({"docs": None, "bundle": None, "jobs": {}})
-    return {"status": "cleared"}
+def clear_dataset():
+    STATE["docs"] = None
+    STATE["jobs"] = {}
+    return {"status": "ok"}
 
-@app.get("/", response_class=HTMLResponse)
-def page():
-    return Path("app/templates/admin.html").read_text()
 
-@app.get("/api/metrics")
-def metrics():
-    b = STATE["bundle"]
-    if not b:
-        return {"error": "no index"}
-    out = {}
-    for name, m in b["models"].items():
-        out[name] = {
-            "dtm_mib":      indexing.mib(indexing.sizeof(m["dtm"])),
-            "tdm_mib":      indexing.mib(indexing.sizeof(m["tdm"])),
-            "inverted_mib": indexing.mib(indexing.sizeof(m["inverted"])),
-        }
+@app.post("/api/index/generate")
+def generate(req: GenerateRequest, bg: BackgroundTasks):
+    if STATE["docs"] is None:
+        raise HTTPException(409, "Chargez d'abord le corpus.")
+    if any(j["status"] in ("queued", "running") for j in STATE["jobs"].values()):
+        raise HTTPException(409, "Une génération est déjà en cours.")
+    unknown = [s for s in req.steps if s not in nlp.STAGES]
+    if unknown:
+        raise HTTPException(400, f"Étape inconnue : {', '.join(unknown)}")
+
+    job_id = uuid.uuid4().hex
+    total = len(STATE["docs"]["documents"])
+    STATE["jobs"][job_id] = {"status": "queued", "stage": "En file d'attente",
+                             "done": 0, "total": total}
+    bg.add_task(_generate, job_id, list(req.steps))
+    return {"job_id": job_id}
+
+
+def _generate(job_id: str, steps: list[str]) -> None:
+    job = STATE["jobs"][job_id]
+    try:
+        documents = STATE["docs"]["documents"]
+        job.update(status="running", stage="Pipeline NLP")
+        token_lists = {}
+        for i, (doc_id, text) in enumerate(documents.items(), 1):
+            token_lists[doc_id] = nlp.run_pipeline(text, steps)
+            if i % 500 == 0 or i == len(documents):
+                job["done"] = i
+
+        job.update(stage="Construction des 12 tables")
+        doc_ids, vocab, idf, tables = indexing.build_tables(token_lists)
+
+        job.update(stage="Sauvegarde sur disque")
+        storage.save_index(tables, doc_ids, vocab, idf, steps=steps)
+
+        _set_index(storage.LoadedIndex(
+            manifest={"preprocessing": {"steps": steps}},
+            doc_ids=doc_ids, vocab=vocab, idf=idf, tables=tables,
+        ))
+        STATE["index_error"] = None
+        job.update(status="done", stage="Terminé", done=len(documents),
+                   document_count=len(doc_ids), vocabulary_size=len(vocab))
+    except Exception as exc:
+        job.update(status="failed", stage="Échec", error=str(exc))
+
+
+@app.get("/api/jobs/{job_id}")
+def job_status(job_id: str):
+    job = STATE["jobs"].get(job_id)
+    if job is None:
+        raise HTTPException(404, "Tâche inconnue.")
+    return job
+
+
+def _require_index():
+    if STATE["index"] is None:
+        raise HTTPException(404, "Aucun index généré.")
+    return STATE["index"]
+
+
+def _parts(index, model: str, rep: str):
+    """Return (indptr, indices, data, row_labels, col_labels) for one table."""
+    reps = index.tables[model]
+    if rep == "inverted":
+        p = reps[rep]
+        return p.indptr, p.doc_index, p.weights, index.vocab, index.doc_ids
+    m = reps[rep]
+    if rep == "docs_terms":
+        return m.indptr, m.indices, m.data, index.doc_ids, index.vocab
+    return m.indptr, m.indices, m.data, index.vocab, index.doc_ids
+
+
+@app.get("/api/tables")
+def list_tables():
+    index = _require_index()
+    out = []
+    for model in storage.MODELS:
+        for rep in storage.REPRESENTATIONS:
+            indptr, indices, data, rows, cols = _parts(index, model, rep)
+            out.append({
+                "model": model,
+                "representation": rep,
+                "rows": len(rows),
+                "cols": len(cols),
+                "nnz": int(indptr[-1]),
+                "bytes": int(indptr.nbytes + indices.nbytes + data.nbytes),
+            })
     return out
 
 
-@app.get("/search", response_class=HTMLResponse)
-def client_page():
-    return Path("app/templates/client.html").read_text()
+@app.get("/api/tables/{model}/{representation}")
+def table_page(model: str, representation: str, offset: int = 0, limit: int = 100):
+    index = _require_index()
+    if model not in storage.MODELS or representation not in storage.REPRESENTATIONS:
+        raise HTTPException(404, "Table inconnue.")
+    limit = max(1, min(limit, MAX_PAGE))
+    offset = max(0, offset)
 
-@app.get("/api/search/config")
-def get_search_config():
-    return config_store.load_config()
+    indptr, indices, data, rows, cols = _parts(index, model, representation)
+    total = int(indptr[-1])
+    start = min(offset, total)
+    end = min(start + limit, total)
 
-@app.post("/api/search/config")
-def set_search_config(req: SearchCfg):
-    try:
-        cfg = config_store.save_config(req.model_dump())
-    except ValueError as e:
-        return {"error": str(e)}
-    return cfg
+    # Row of each entry: the last row whose start offset is <= the entry position.
+    positions = np.arange(start, end)
+    row_pos = np.searchsorted(indptr, positions, side="right") - 1
+    items = [
+        {"row": rows[r], "col": cols[c], "weight": w}
+        for r, c, w in zip(row_pos.tolist(), indices[start:end].tolist(), data[start:end].tolist())
+    ]
+    return {"total": total, "offset": start, "items": items}
+
+
+
+GRID_REPS = ("docs_terms", "terms_docs")
+
+
+@app.get("/api/grid/{model}/{representation}")
+def table_grid(model: str, representation: str,
+               row_offset: int = 0, row_count: int = 25,
+               col_offset: int = 0, col_count: int = 12):
+    index = _require_index()
+    if model not in storage.MODELS or representation not in GRID_REPS:
+        raise HTTPException(404, "Matrice inconnue.")
+
+    m = index.tables[model][representation]
+    n_rows, n_cols = m.shape
+    row_count = max(1, min(row_count, 50))
+    col_count = max(1, min(col_count, 30))
+    row_offset = min(max(0, row_offset), max(0, n_rows - 1))
+    col_offset = min(max(0, col_offset), max(0, n_cols - 1))
+
+    block = m[row_offset:row_offset + row_count, col_offset:col_offset + col_count].toarray()
+    if representation == "docs_terms":
+        row_labels, col_labels = index.doc_ids, index.vocab
+    else:
+        row_labels, col_labels = index.vocab, index.doc_ids
+
+    return {
+        "rows": n_rows,
+        "cols": n_cols,
+        "row_offset": row_offset,
+        "col_offset": col_offset,
+        "row_labels": list(row_labels[row_offset:row_offset + row_count]),
+        "col_labels": list(col_labels[col_offset:col_offset + col_count]),
+        "values": block.tolist(),
+    }
+
+
+@app.get("/api/search/options")
+def search_options():
+    return {
+        "models": ["F", "TF", "IDF", "TFIDF"],
+        "functions": ["cosine", "dot", "boolean"],
+        "boolean_modes": ["or", "and"],
+        "default_top_k": 10,
+        "max_top_k": 100,
+    }
+
 
 @app.post("/api/search")
-def do_search(req: SearchReq):
-    if not STATE.get("searcher"):
-        return {"error": "index not loaded — generate and save from the admin page first"}
-    cfg = config_store.load_config()
-    return STATE["searcher"].search(
-        req.query,
-        max_words=cfg["max_query_length"],
-        function=cfg["matching_function"],
-        top_k=cfg["top_k"],
-    )
+def search_documents(req: SearchRequest):
+    index = STATE["index"]
+    if index is None:
+        raise HTTPException(
+            503,
+            "Aucun index chargé. Générez l'index depuis la page d'administration.",
+        )
 
-@app.post("/api/index/save")
-def save():
-    path = storage.save_bundle(STATE["bundle"])
-    STATE["searcher"] = search_mod.Searcher(STATE["bundle"])
-    return {"path": str(path), "bytes": path.stat().st_size}
+    searcher = STATE["searcher"]
+    if searcher is None:
+        searcher = Searcher(index)
+        STATE["searcher"] = searcher
+
+    try:
+        result = searcher.search(
+            req.query, req.model, req.function, req.top_k, req.boolean_mode,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    documents = STATE["docs"]["documents"] if STATE["docs"] else None
+    for item in result["results"]:
+        raw = documents.get(item["doc_id"]) if documents is not None else None
+        item["snippet"] = nlp.tag_clean(raw)[:240] if raw is not None else ""
+
+    return result

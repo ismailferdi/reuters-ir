@@ -1,152 +1,584 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Reuters IR — Phase 1 Admin</title>
-  <style>
-    body { font-family: system-ui; max-width: 900px; margin: 2rem auto; }
-    section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }
-    button { margin: .25rem; }
-    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
-    td, th { border: 1px solid #ccc; padding: .3rem .5rem; text-align: left; }
-    pre { background: #f4f4f4; padding: .5rem; overflow: auto; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<link rel="icon" type="image/x-icon" href="/static/favicon.ico?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* VS Code "Dark Modern" palette */
+:root{
+  --editor:#1f1f1f; --chrome:#181818; --raised:#202020;
+  --border:#2b2b2b; --input:#313131; --input-border:#3c3c3c;
+  --hover:#2a2d2e; --selection:#04395e;
+  --text:#cccccc; --muted:#9d9d9d; --dim:#6e7681;
+  --accent:#0078d4; --accent-hover:#026ec1; --link:#4daafc;
+  --ok:#73c991; --err:#f14c4c;
+  --num:#b5cea8; --ident:#9cdcfe;
+  --ui:"Google Sans Code","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Google Sans Code","Cascadia Mono","SFMono-Regular",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--editor);color:var(--text);font:13px/1.45 var(--ui);
+  display:grid;grid-template-rows:35px 1fr 22px;min-height:100vh}
+:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+
+/* Scrollbars: match the dark workbench instead of the OS default */
+*{scrollbar-width:thin;scrollbar-color:#454545 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#454545;border:2px solid transparent;
+  background-clip:padding-box;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#565656;border:2px solid transparent;
+  background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* Title bar */
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:0 12px;
+  background:var(--chrome);border-bottom:1px solid var(--border);font-size:13px}
+.titlebar .name{color:var(--text)}
+.titlebar .name span{color:var(--muted)}
+
+/* Badges */
+.badge{font:12px var(--mono);padding:1px 8px;border:1px solid var(--input-border);
+  color:var(--muted);border-radius:2px}
+.badge.ok{color:var(--ok);border-color:rgba(115,201,145,.45)}
+.badge.err{color:var(--err);border-color:rgba(241,76,76,.5)}
+.badge:empty{display:none}
+
+/* Workbench: sidebar + editor */
+.workbench{display:grid;grid-template-columns:280px 1fr;min-height:0}
+.sidebar{background:var(--chrome);border-right:1px solid var(--border);overflow:auto;
+  padding:12px 0}
+.side-section{padding:0 14px 16px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.side-section h2{margin:0 0 10px;font-size:11px;font-weight:600;color:var(--muted);
+  letter-spacing:.02em}
+
+/* Buttons */
+.btn{appearance:none;font:13px var(--ui);color:var(--text);background:var(--input);
+  border:1px solid var(--input-border);border-radius:2px;padding:4px 12px;cursor:pointer;
+  min-height:26px}
+.btn:hover:not(:disabled){background:#3c3c3c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;
+  padding:6px 12px;min-height:30px}
+.btn.primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.icon{padding:0 7px;min-height:22px;font-size:12px;background:transparent;border-color:transparent}
+.btn.icon:hover:not(:disabled){background:var(--hover);border-color:var(--input-border)}
+.btn.small{min-height:22px;padding:0 8px;font-size:12px}
+
+/* Key-value stats (sidebar) */
+.kv{margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font:12px var(--mono);color:var(--text);text-align:right;word-break:break-word}
+.kv .full{grid-column:1 / -1}
+.kv dt.full{margin-top:4px}
+.kv dd.steps-flow{margin-top:0;display:flex;flex-direction:column;gap:4px;
+  font:11px var(--ui);text-align:left;word-break:normal}
+.step-chip{padding:3px 8px;background:var(--input);border:1px solid var(--input-border);
+  border-radius:2px;color:var(--text);white-space:nowrap;line-height:16px}
+
+/* Messages */
+.msg{margin-top:10px;padding:6px 8px;border-left:2px solid var(--muted);
+  background:rgba(255,255,255,.03);font-size:12px;display:none}
+.msg.show{display:block}
+.msg.ok{border-left-color:var(--ok);color:var(--ok)}
+.msg.err{border-left-color:var(--err);color:var(--err)}
+
+/* Pipeline steps */
+.steps{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column}
+.step{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:2px}
+.step:hover{background:var(--hover)}
+.step label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
+.step input{accent-color:var(--accent);margin:0}
+.step .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.off .name{color:var(--dim);text-decoration:line-through}
+.step .move{display:flex}
+
+/* Progress */
+.progress{height:2px;background:var(--input);margin-top:12px;overflow:hidden}
+.progress>div{height:100%;width:0;background:var(--accent);transition:width .25s linear}
+.stage{margin-top:6px;color:var(--muted);font-size:12px;min-height:1.2em}
+
+/* Editor area */
+.editor{display:grid;grid-template-rows:auto auto 1fr auto auto;min-width:0;min-height:0}
+.tabbar{display:flex;align-items:stretch;height:35px;background:var(--chrome);
+  border-bottom:1px solid var(--border)}
+.tab{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--editor);
+  border-top:1px solid var(--accent);border-right:1px solid var(--border);
+  color:var(--text);font:12.5px var(--mono)}
+.tab .muted{color:var(--muted)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-bottom:1px solid var(--border)}
+.toolbar .left{display:flex;align-items:center;gap:12px;min-width:0}
+select{font:13px var(--ui);color:var(--text);background:var(--input);
+  border:1px solid var(--input-border);border-radius:2px;padding:3px 6px;min-height:26px;min-width:280px}
+select:disabled{opacity:.5}
+#viewInfo{font:12px var(--mono);color:var(--muted)}
+.pager{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.pager[hidden]{display:none}
+.pager .val{font:12px var(--mono);color:var(--text);min-width:110px;text-align:center}
+.pager select{min-width:0;padding:2px 4px}
+
+/* Table */
+.tablewrap{overflow:auto;min-height:0;background:var(--editor)}
+table{border-collapse:separate;border-spacing:0;font:12.5px var(--mono);width:max-content;min-width:100%}
+th,td{padding:3px 10px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);
+  white-space:nowrap;line-height:20px}
+thead th{position:sticky;top:0;z-index:2;background:var(--raised);color:var(--ident);
+  font-weight:400;text-align:right}
+tbody th{position:sticky;left:0;z-index:1;background:var(--raised);color:var(--ident);
+  font-weight:400;text-align:left}
+thead th:first-child{left:0;z-index:3;text-align:left;color:var(--muted)}
+tbody tr:hover>*{background:var(--hover)}
+td{text-align:right;color:var(--num)}
+td.zero{color:var(--dim)}
+td.nz{color:var(--num)}
+th.list,td.list{text-align:left}
+td.empty,tbody td.empty{text-align:left;color:var(--muted);font-family:var(--ui);padding:14px 10px}
+
+.legend{padding:6px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
+.legend:empty{display:none}
+#viewMsg{margin:0 14px 10px}
+
+/* Status bar */
+.statusbar{display:flex;align-items:stretch;background:var(--chrome);border-top:1px solid var(--border);
+  font:12px var(--ui);color:var(--muted)}
+.statusbar .item{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.statusbar .item.accent{background:var(--accent);color:#fff}
+.statusbar .item.accent:empty{display:none}
+
+/* Narrow screens: sidebar above content */
+@media (max-width:900px){
+  body{grid-template-rows:35px auto 22px}
+  .workbench{grid-template-columns:1fr}
+  .sidebar{border-right:0;border-bottom:1px solid var(--border)}
+  select{min-width:0;width:100%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
 </head>
 <body>
-<h1>Reuters-21578 — Phase 1 Administrator</h1>
 
-<section>
-  <h2>1. Dataset ingestion</h2>
-  <button onclick="loadDataset()">Load Reuters Dataset</button>
-  <pre id="loadOut">Not loaded.</pre>
-</section>
+<header class="titlebar">
+  <div class="name"><span>Admin</span></div>
+  <span id="status" class="badge">No index</span>
+</header>
 
-<section>
-  <h2>2. NLP configuration</h2>
-  <ul id="steps"></ul>
-  <button onclick="genIndex()">Generate All Indexes</button>
-  <pre id="genOut">Not generated.</pre>
-</section>
+<div class="workbench">
+  <aside class="sidebar">
+    <section class="side-section">
+      <h2>Corpus</h2>
+      <button class="btn primary" id="btnLoad">Load corpus</button>
+      <dl class="kv" id="dataStats"></dl>
+      <div class="msg" id="dataMsg"></div>
+    </section>
 
-<section>
-  <h2>3. Monitoring</h2>
-  <div id="metrics">No metrics yet.</div>
-</section>
+    <section class="side-section">
+      <h2>Preprocessing</h2>
+      <ol class="steps" id="steps"></ol>
+      <button class="btn primary" id="btnGen">Generate indexes</button>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="stage" id="stage"></div>
+      <dl class="kv" id="indexStats"></dl>
+      <div class="msg" id="genMsg"></div>
+    </section>
+  </aside>
 
-<section>
-  <h2>4. Persistence</h2>
-  <button onclick="saveBundle()">Save / Download JSON</button>
-  <pre id="saveOut"></pre>
-</section>
+  <main class="editor">
+    <div class="tabbar">
+      <div class="tab"><span id="tabName">Index tables</span></div>
+    </div>
 
-<section>
-  <h2>5. Configuration de la recherche (Phase 2)</h2>
-  <form id="cfgForm" onsubmit="saveCfg(event)">
-    <label>Taille max. requête (mots) :
-      <input id="mq" type="number" min="1" max="100" value="20" required>
-    </label><br>
-    <label>Fonction de matching :
-      <select id="mfn">
-        <option value="cosine">Cosinus</option>
-        <option value="dot">Produit scalaire</option>
-      </select>
-    </label><br>
-    <label>Top-K :
-      <input id="k" type="number" min="1" max="50" value="10" required>
-    </label><br>
-    <button type="submit">Enregistrer la configuration</button>
-  </form>
-  <pre id="cfgOut"></pre>
-</section>
+    <div class="toolbar">
+      <div class="left">
+        <select id="tableSelect" disabled aria-label="Table"></select>
+        <span id="viewInfo"></span>
+      </div>
+
+      <div class="pager" id="gridPager" hidden>
+        <span>Rows</span>
+        <button class="btn icon" id="rowPrev" aria-label="Previous rows">◀</button>
+        <span class="val" id="rowInfo"></span>
+        <button class="btn icon" id="rowNext" aria-label="Next rows">▶</button>
+        <span>Columns</span>
+        <button class="btn icon" id="colPrev" aria-label="Previous columns">◀</button>
+        <span class="val" id="colInfo"></span>
+        <button class="btn icon" id="colNext" aria-label="Next columns">▶</button>
+      </div>
+
+      <div class="pager" id="listPager" hidden>
+        <select id="pageSize" aria-label="Entries per page">
+          <option value="50">50</option>
+          <option value="100" selected>100</option>
+          <option value="200">200</option>
+        </select>
+        <button class="btn icon" id="prev" aria-label="Previous page">◀</button>
+        <span class="val" id="pageInfo"></span>
+        <button class="btn icon" id="next" aria-label="Next page">▶</button>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead id="thead"></thead>
+        <tbody id="tbody"><tr><td class="empty">Generate the index to display the tables.</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div class="msg" id="viewMsg"></div>
+  </main>
+</div>
+
+<footer class="statusbar">
+  <span class="item accent" id="sbIndex">No index</span>
+  <span class="item" id="sbDocs"></span>
+  <span class="item" id="sbTable"></span>
+</footer>
 
 <script>
-async function loadCfg() {
-  const c = await (await fetch("/api/search/config")).json();
-  document.getElementById("mq").value  = c.max_query_length;
-  document.getElementById("mfn").value = c.matching_function;
-  document.getElementById("k").value   = c.top_k;
+const $ = id => document.getElementById(id);
+const MODELS = {
+  F: "Raw frequency",
+  TF: "Normalized frequency",
+  IDF: "Inverse frequency ln(N/df)",
+  TFIDF: "TF × IDF",
+};
+const REPS = {
+  docs_terms: "Documents × terms",
+  terms_docs: "Terms × documents",
+  inverted: "Inverted list",
+};
+// Row and column labels are the document NEWID values; these are only the corner captions.
+const CORNER = {
+  docs_terms: "Document \\ Term",
+  terms_docs: "Term \\ Document",
+};
+const LIST_HEAD = {
+  inverted: ["Term", "Document", "Weight"],
+};
+const STAGES = {
+  tag_clean: "Tag Cleaning",
+  normalize: "Normalization",
+  stopwords: "Stopwords",
+  stem: "Stemming",
+  lemmatize: "Lemmatization",
+};
+const ALL_TABLES = Object.keys(MODELS).flatMap(m =>
+  Object.keys(REPS).map(r => ({ model: m, rep: r })));
+
+let order = Object.keys(STAGES);
+let enabled = new Set(order);
+let indexReady = false;
+let tableMeta = {};
+let view = {
+  model: null, rep: null,
+  rowOffset: 0, rowCount: 25, colOffset: 0, colCount: 12,
+  offset: 0, limit: 100,
+};
+
+const fmt = n => Number(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || body.error || r.statusText);
+  return body;
 }
 
-async function saveCfg(ev) {
-  ev.preventDefault();
-  const body = {
-    max_query_length: +document.getElementById("mq").value,
-    matching_function: document.getElementById("mfn").value,
-    top_k: +document.getElementById("k").value,
-  };
-  const r = await fetch("/api/search/config", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify(body),
-  });
-  document.getElementById("cfgOut").textContent =
-    JSON.stringify(await r.json(), null, 2);
+function msg(id, kind, text) {
+  const el = $(id);
+  if (!text) { el.className = "msg"; el.textContent = ""; return; }
+  el.className = "msg show " + kind;
+  el.textContent = text;
 }
 
-loadCfg();
-</script>
+function setStatus(text, kind = "") {
+  const p = $("status");
+  p.textContent = text;
+  p.className = "badge " + kind;
+}
 
-<script>
-const STAGES = ["tag_clean","normalize","stopwords","stem","lemmatize"];
-let order = [...STAGES];
-let enabled = new Set(STAGES);
+function kvHtml(pairs) {
+  return pairs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+}
+
+function stepsHtml(steps) {
+  if (!steps.length) {
+    return `<dt class="full">Steps</dt><dd class="full steps-flow">—</dd>`;
+  }
+  const flow = steps.map(key =>
+    `<span class="step-chip">${esc(STAGES[key] || key)}</span>`).join("");
+  return `<dt class="full">Steps</dt><dd class="full steps-flow">${flow}</dd>`;
+}
+
+/* ---------- 1. Corpus ---------- */
+
+$("btnLoad").onclick = async () => {
+  const btn = $("btnLoad");
+  btn.disabled = true;
+  msg("dataMsg", "", "");
+  try {
+    const d = await api("/api/dataset/load", { method: "POST" });
+    $("dataStats").innerHTML = kvHtml([
+      ["Files", fmt(d.files)],
+      ["Documents", fmt(d.documents)],
+      ["Duplicates", fmt(d.duplicates)],
+      ["Empty texts", fmt(d.empty_text)],
+    ]);
+    msg("dataMsg", "ok", `Corpus loaded: ${fmt(d.documents)} documents.`);
+  } catch (e) {
+    msg("dataMsg", "err", e.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+/* ---------- 2. Preprocessing and index ---------- */
 
 function renderSteps() {
-  const ul = document.getElementById("steps");
+  const ul = $("steps");
   ul.innerHTML = "";
-  order.forEach((s, i) => {
+  order.forEach((key, i) => {
     const li = document.createElement("li");
+    li.className = "step" + (enabled.has(key) ? "" : " off");
     li.innerHTML = `
-      <input type="checkbox" ${enabled.has(s) ? "checked" : ""}
-             onchange="toggle('${s}', this.checked)"> ${s}
-      <button onclick="move(${i}, -1)">↑</button>
-      <button onclick="move(${i}, +1)">↓</button>`;
+      <label>
+        <input type="checkbox" data-key="${key}" ${enabled.has(key) ? "checked" : ""}>
+        <span class="name">${STAGES[key]}</span>
+      </label>
+      <span class="move">
+        <button class="btn icon" data-move="${i}" data-dir="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button class="btn icon" data-move="${i}" data-dir="1" aria-label="Move down" ${i === order.length - 1 ? "disabled" : ""}>↓</button>
+      </span>`;
     ul.appendChild(li);
   });
 }
-function toggle(s, on) { on ? enabled.add(s) : enabled.delete(s); }
-function move(i, d) {
-  const j = i + d;
+
+$("steps").addEventListener("change", e => {
+  const key = e.target.dataset.key;
+  if (!key) return;
+  e.target.checked ? enabled.add(key) : enabled.delete(key);
+  renderSteps();
+});
+
+$("steps").addEventListener("click", e => {
+  const b = e.target.closest("button[data-move]");
+  if (!b) return;
+  const i = Number(b.dataset.move);
+  const j = i + Number(b.dataset.dir);
   if (j < 0 || j >= order.length) return;
   [order[i], order[j]] = [order[j], order[i]];
   renderSteps();
+});
+
+function showProgress(job) {
+  const pct = job.status === "done" ? 100
+    : job.total ? Math.round(100 * job.done / job.total) : 0;
+  $("bar").style.width = pct + "%";
+  $("stage").textContent = job.stage +
+    (job.status === "running" && job.stage.startsWith("Pipeline") && job.total
+      ? ` — ${fmt(job.done)} / ${fmt(job.total)} documents` : "");
 }
-renderSteps();
 
-async function loadDataset() {
-  const r = await fetch("/api/dataset/load", {method: "POST"});
-  document.getElementById("loadOut").textContent = JSON.stringify(await r.json(), null, 2);
-}
-
-async function genIndex() {
-  const steps = order.filter(s => enabled.has(s));
-  const r = await fetch("/api/index/generate", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({steps}),
-  });
-  const {job_id} = await r.json();
-  document.getElementById("genOut").textContent = "Job " + job_id + " — polling…";
-
-  while (true) {
-    await new Promise(r => setTimeout(r, 600));
-    const s = await (await fetch("/api/jobs/" + job_id)).json();
-    if (s.status === "done" || s.status === "failed") {
-      document.getElementById("genOut").textContent = JSON.stringify(s, null, 2);
-      document.getElementById("metrics").innerHTML =
-        `<p>Documents: ${s.document_count}</p>
-         <p>Vocabulary: ${s.vocabulary_size}</p>
-         <p>Tokens: ${s.total_tokens}</p>
-         <p><em>Memory estimates: read from /api/index/save response or a metrics route.</em></p>`;
-      break;
+$("btnGen").onclick = async () => {
+  const btn = $("btnGen");
+  const steps = order.filter(k => enabled.has(k));
+  btn.disabled = true;
+  msg("genMsg", "", "");
+  $("bar").style.width = "0%";
+  try {
+    const { job_id } = await api("/api/index/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ steps }),
+    });
+    while (true) {
+      await sleep(500);
+      const job = await api("/api/jobs/" + job_id);
+      showProgress(job);
+      if (job.status === "done") {
+        msg("genMsg", "ok",
+          `Index generated: ${fmt(job.document_count)} documents, ${fmt(job.vocabulary_size)} terms.`);
+        break;
+      }
+      if (job.status === "failed") {
+        msg("genMsg", "err", job.error);
+        break;
+      }
     }
+    await refresh(true);
+  } catch (e) {
+    msg("genMsg", "err", e.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+/* ---------- 3. Tables ---------- */
+
+function buildSelect() {
+  $("tableSelect").innerHTML = ALL_TABLES.map(t =>
+    `<option value="${t.model}|${t.rep}">${t.model} · ${REPS[t.rep]}</option>`).join("");
+}
+
+async function loadMeta() {
+  const metas = await api("/api/tables");
+  tableMeta = {};
+  metas.forEach(m => { tableMeta[`${m.model}|${m.representation}`] = m; });
+}
+
+async function refresh(openFirst = false) {
+  const s = await api("/api/state");
+
+  if (s.loaded_documents) {
+    msg("dataMsg", "ok", `${fmt(s.loaded_documents)} documents already loaded into memory.`);
+  }
+
+  if (s.index_ready) {
+    indexReady = true;
+    setStatus("");
+    $("sbIndex").textContent = "";
+    $("sbDocs").textContent = `${fmt(s.document_count)} documents · ${fmt(s.vocabulary_size)} terms`;
+    $("indexStats").innerHTML = kvHtml([
+      ["Documents", fmt(s.document_count)],
+      ["Vocabulary", fmt(s.vocabulary_size)],
+    ]) + stepsHtml(s.steps);
+    await loadMeta();
+    $("tableSelect").disabled = false;
+    if (openFirst || !view.model) {
+      await openTable("F", "docs_terms");
+    } else {
+      showInfo();
+    }
+  } else {
+    indexReady = false;
+    if (s.index_error) {
+      setStatus("Unreadable index", "err");
+      $("sbIndex").textContent = "Unreadable index";
+      msg("genMsg", "err", s.index_error);
+    } else {
+      setStatus("No index");
+      $("sbIndex").textContent = "No index";
+    }
+    $("sbDocs").textContent = "";
+    $("indexStats").innerHTML = "";
+    $("tableSelect").disabled = true;
+    $("tbody").innerHTML = `<tr><td class="empty">No index generated.</td></tr>`;
+    $("thead").innerHTML = "";
   }
 }
 
-async function saveBundle() {
-  const r = await fetch("/api/index/save", {method: "POST"});
-  document.getElementById("saveOut").textContent = JSON.stringify(await r.json(), null, 2);
+function showInfo() {
+  const key = `${view.model}|${view.rep}`;
+  const m = tableMeta[key];
+  $("tableSelect").value = key;
+  $("tabName").innerHTML = `${view.model} <span class="muted">· ${REPS[view.rep]}</span>`;
+  $("viewInfo").textContent = m
+    ? `${fmt(m.rows)} × ${fmt(m.cols)} · ${fmt(m.nnz)} entries · ${(m.bytes / 1048576).toFixed(2)} MiB`
+    : "";
+  $("sbTable").textContent = view.model ? `${view.model} · ${REPS[view.rep]}` : "";
 }
+
+$("tableSelect").addEventListener("change", e => {
+  const [model, rep] = e.target.value.split("|");
+  openTable(model, rep);
+});
+
+async function openTable(model, rep) {
+  view = { ...view, model, rep, rowOffset: 0, colOffset: 0, offset: 0 };
+  showInfo();
+  await loadPage();
+}
+
+async function loadPage() {
+  msg("viewMsg", "", "");
+  $("tbody").innerHTML = `<tr><td class="empty">Loading…</td></tr>`;
+  $("thead").innerHTML = "";
+  const isList = view.rep === "inverted";
+  $("gridPager").hidden = isList;
+  $("listPager").hidden = !isList;
+  $("legend").textContent = isList
+    ? "Inverted list: for each term, its documents (NEWID identifier) and their weights."
+    : "Document rows and columns identified by their NEWID. Zero cells are grayed out.";
+
+  try {
+    if (isList) await loadList(); else await loadGrid();
+  } catch (e) {
+    $("tbody").innerHTML = `<tr><td class="empty">Unable to display the table.</td></tr>`;
+    msg("viewMsg", "err", e.message);
+  }
+}
+
+async function loadGrid() {
+  const { model, rep, rowOffset, rowCount, colOffset, colCount } = view;
+  const g = await api(`/api/grid/${model}/${rep}?row_offset=${rowOffset}&row_count=${rowCount}` +
+                      `&col_offset=${colOffset}&col_count=${colCount}`);
+
+  $("thead").innerHTML = `<tr><th>${CORNER[rep]}</th>${
+    g.col_labels.map(c => `<th>${esc(c)}</th>`).join("")}</tr>`;
+  $("tbody").innerHTML = g.row_labels.map((r, i) => `
+      <tr><th>${esc(r)}</th>${g.values[i].map(v => v === 0
+        ? `<td class="zero">0</td>`
+        : `<td class="nz">${Number(v).toFixed(4)}</td>`).join("")}</tr>`).join("");
+
+  const rFrom = g.rows ? g.row_offset + 1 : 0;
+  const rTo = Math.min(g.row_offset + g.row_labels.length, g.rows);
+  const cFrom = g.cols ? g.col_offset + 1 : 0;
+  const cTo = Math.min(g.col_offset + g.col_labels.length, g.cols);
+  $("rowInfo").textContent = `${fmt(rFrom)}–${fmt(rTo)} / ${fmt(g.rows)}`;
+  $("colInfo").textContent = `${fmt(cFrom)}–${fmt(cTo)} / ${fmt(g.cols)}`;
+  $("rowPrev").disabled = g.row_offset === 0;
+  $("rowNext").disabled = rTo >= g.rows;
+  $("colPrev").disabled = g.col_offset === 0;
+  $("colNext").disabled = cTo >= g.cols;
+}
+
+async function loadList() {
+  const { model, rep, offset } = view;
+  view.limit = Number($("pageSize").value);
+  const page = await api(`/api/tables/${model}/${rep}?offset=${offset}&limit=${view.limit}`);
+
+  const [h1, h2, h3] = LIST_HEAD[rep];
+  $("thead").innerHTML =
+    `<tr><th class="list">${h1}</th><th class="list">${h2}</th><th>${h3}</th></tr>`;
+  $("tbody").innerHTML = page.items.length
+    ? page.items.map(it => `
+        <tr><td class="list">${esc(it.row)}</td><td class="list">${esc(it.col)}</td>
+            <td class="nz">${Number(it.weight).toFixed(4)}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="empty">No entries.</td></tr>`;
+
+  const end = Math.min(page.offset + page.items.length, page.total);
+  $("pageInfo").textContent = page.total ? `${fmt(page.offset + 1)}–${fmt(end)} / ${fmt(page.total)}` : "0";
+  $("prev").disabled = page.offset === 0;
+  $("next").disabled = end >= page.total;
+}
+
+$("rowPrev").onclick = () => { view.rowOffset = Math.max(0, view.rowOffset - view.rowCount); loadPage(); };
+$("rowNext").onclick = () => { view.rowOffset += view.rowCount; loadPage(); };
+$("colPrev").onclick = () => { view.colOffset = Math.max(0, view.colOffset - view.colCount); loadPage(); };
+$("colNext").onclick = () => { view.colOffset += view.colCount; loadPage(); };
+$("prev").onclick = () => { view.offset = Math.max(0, view.offset - view.limit); loadPage(); };
+$("next").onclick = () => { view.offset += view.limit; loadPage(); };
+$("pageSize").onchange = () => { view.offset = 0; loadPage(); };
+
+/* ---------- startup ---------- */
+
+buildSelect();
+renderSteps();
+refresh().catch(e => msg("genMsg", "err", e.message));
 </script>
 </body>
 </html>

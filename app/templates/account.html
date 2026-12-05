@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reuters IR — Account</title>
+<link rel="icon" type="image/x-icon" href="/static/favicon.ico?v=3">
+<style>
+:root{
+  --editor:#1f1f1f; --chrome:#181818; --raised:#202020;
+  --border:#2b2b2b; --input:#313131; --input-border:#3c3c3c;
+  --hover:#2a2d2e; --text:#cccccc; --muted:#9d9d9d; --dim:#6e7681;
+  --accent:#0078d4; --accent-hover:#026ec1; --link:#4daafc;
+  --ok:#73c991; --err:#f14c4c; --warn:#e2c08d; --num:#b5cea8; --ident:#9cdcfe;
+  --ui:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--editor);color:var(--text);font:13px/1.45 var(--ui);
+  display:grid;grid-template-rows:35px 1fr 22px;min-height:100vh}
+:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:0 12px;
+  background:var(--chrome);border-bottom:1px solid var(--border)}
+.titlebar .name span{color:var(--muted)}
+.right{display:flex;align-items:center;gap:8px}
+.whoami{font:12px var(--mono);color:var(--muted)}
+.btn{appearance:none;font:13px var(--ui);color:var(--text);background:var(--input);
+  border:1px solid var(--input-border);border-radius:2px;padding:4px 10px;cursor:pointer;min-height:26px;
+  text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover:not(:disabled){background:#3c3c3c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:22px;padding:0 8px;font-size:12px}
+.btn.link{background:transparent;border-color:transparent;color:var(--link);padding:0 4px}
+.badge{font:12px var(--mono);padding:1px 8px;border:1px solid var(--input-border);color:var(--muted);border-radius:2px}
+.badge.ok{color:var(--ok);border-color:rgba(115,201,145,.45)}
+.badge.err{color:var(--err);border-color:rgba(241,76,76,.5)}
+.badge:empty{display:none}
+.page{overflow:auto;padding:22px;max-width:1280px;width:100%;margin:0 auto}
+h1{margin:0 0 4px;font-size:18px;font-weight:600}
+.sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:18px;align-items:start}
+.panel{background:var(--raised);border:1px solid var(--border);border-radius:2px;padding:15px}
+.panel h2{margin:0 0 12px;font-size:12px;text-transform:none;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--mono);font-size:12px;text-align:right;word-break:break-word}
+.weights{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.weight{font:12px var(--mono);border:1px solid var(--input-border);padding:2px 6px;border-radius:2px;color:var(--num)}
+.interest{margin-top:12px;display:grid;gap:6px}
+.interest-row{display:grid;grid-template-columns:100px 1fr 52px;gap:8px;align-items:center;font-family:var(--mono);font-size:12px}
+.bar{height:8px;background:var(--input);border-radius:1px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent)}
+.entry{border:1px solid var(--border);border-radius:2px;margin-bottom:10px;background:var(--editor)}
+.entry-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 12px}
+.entry-title{font-family:var(--mono);font-size:13px;word-break:break-word}
+.entry-meta{color:var(--muted);font-size:11px;margin-top:4px;font-family:var(--mono)}
+.entry-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.entry-body{padding:0 12px 12px}
+details summary{cursor:pointer;color:var(--link);font-size:12px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font:12px var(--mono)}
+th,td{text-align:left;padding:3px 7px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:400}td.score,td.rank{text-align:right}
+td.title{white-space:normal;max-width:320px}.classes{color:var(--muted)}
+.saved{color:var(--ok)}.downloads{margin-top:6px;color:var(--muted);font-size:11px;font-family:var(--mono)}
+.msg{margin-top:10px;padding:6px 8px;border-left:2px solid var(--muted);background:rgba(255,255,255,.03);
+  font-size:12px;display:none;white-space:pre-wrap}
+.msg.show{display:block}.msg.ok{border-left-color:var(--ok);color:var(--ok)}
+.msg.err{border-left-color:var(--err);color:var(--err)}
+.empty{color:var(--muted);padding:16px;font-size:12px}
+.tabs{display:flex;gap:14px;margin-bottom:14px}
+.tabs a{color:var(--muted);text-decoration:none;padding-bottom:4px;border-bottom:2px solid transparent}
+.tabs a.active{color:var(--text);border-bottom-color:var(--accent)}
+.statusbar{display:flex;align-items:stretch;background:var(--chrome);border-top:1px solid var(--border);
+  font:12px var(--ui);color:var(--muted)}
+.statusbar .item{display:flex;align-items:center;padding:0 10px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="titlebar">
+  <div class="name"><span>Reuters IR</span> · Account</div>
+  <div class="right">
+    <span id="whoami" class="whoami"></span>
+    <a class="btn small" href="/search">Search</a>
+    <a class="btn small" id="linkAdmin" href="/" hidden>Admin</a>
+    <button class="btn small" id="btnLogout" type="button">Sign out</button>
+    <span id="status" class="badge">Loading…</span>
+  </div>
+</header>
+
+<main class="page">
+  <nav class="tabs">
+    <a id="tabProfile" href="/profile">Mon profil</a>
+    <a id="tabSaved" href="/saved">Mes recherches</a>
+  </nav>
+  <h1 id="title">Mon profil</h1>
+  <p class="sub" id="subtitle">Your profile, relevance history and download log.</p>
+  <div class="msg" id="pageMsg"></div>
+
+  <div class="grid">
+    <aside>
+      <section class="panel">
+        <h2>Profile</h2>
+        <dl class="kv" id="profileStats">
+          <dt>User</dt><dd>—</dd>
+          <dt>History entries</dt><dd>—</dd>
+          <dt>Saved searches</dt><dd>—</dd>
+          <dt>Relevant documents</dt><dd>—</dd>
+        </dl>
+        <h2 style="margin-top:18px">Term weights</h2>
+        <div class="weights" id="termWeights"><span class="empty">No history yet.</span></div>
+        <h2 style="margin-top:18px">Class interest</h2>
+        <div class="interest" id="classInterest"><span class="empty">No relevant documents yet.</span></div>
+      </section>
+      <section class="panel" style="margin-top:14px">
+        <h2>Relevant NEWIDs</h2>
+        <div class="weights" id="relevantDocs"><span class="empty">None.</span></div>
+      </section>
+    </aside>
+
+    <section class="panel">
+      <h2 id="listTitle">History</h2>
+      <div id="entries"><div class="empty">Loading…</div></div>
+    </section>
+  </div>
+</main>
+
+<footer class="statusbar">
+  <span class="item accent" id="sbUser"></span>
+  <span class="item" id="sbSaved"></span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, ch =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+const savedMode = window.location.pathname === "/saved";
+
+async function api(url, opts = {}) {
+  const response = await fetch(url, opts);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    let detail = body.detail || body.error || response.statusText;
+    if (Array.isArray(detail) && detail.length && detail[0].msg) detail = detail[0].msg;
+    throw new Error(String(detail));
+  }
+  return body;
+}
+
+function showMsg(kind, text) {
+  const el = $("pageMsg");
+  if (!text) { el.className = "msg"; el.textContent = ""; return; }
+  el.className = "msg show " + kind;
+  el.textContent = text;
+}
+
+function setStatus(text, kind = "") {
+  $("status").className = "badge " + kind;
+  $("status").textContent = text;
+}
+
+function renderProfile(profile, counts) {
+  $("profileStats").innerHTML =
+    `<dt>User</dt><dd>${esc(profile.user)}</dd>` +
+    `<dt>History entries</dt><dd>${counts.history_count}</dd>` +
+    `<dt>Saved searches</dt><dd>${counts.saved_count}</dd>` +
+    `<dt>Relevant documents</dt><dd>${(profile.profile.relevant_docs || []).length}</dd>`;
+  const weights = profile.profile.term_weights || {};
+  const terms = Object.entries(weights).sort((a, b) => b[1] - a[1]).slice(0, 30);
+  $("termWeights").innerHTML = terms.length
+    ? terms.map(([term, weight]) => `<span class="weight">${esc(term)} ${Number(weight).toFixed(1)}</span>`).join("")
+    : '<span class="empty">No history yet.</span>';
+  const interest = profile.profile.class_interest || {};
+  const classes = Object.entries(interest).sort((a, b) => b[1] - a[1]);
+  $("classInterest").innerHTML = classes.length
+    ? classes.map(([name, value]) => `<div class="interest-row"><span>${esc(name)}</span>` +
+      `<span class="bar"><span style="width:${Math.round(Number(value) * 100)}%"></span></span>` +
+      `<span>${Number(value).toFixed(3)}</span></div>`).join("")
+    : '<span class="empty">No relevant documents yet.</span>';
+  const docs = profile.profile.relevant_docs || [];
+  $("relevantDocs").innerHTML = docs.length
+    ? docs.slice(0, 80).map(value => `<span class="weight">${esc(value)}</span>`).join("")
+    : '<span class="empty">None.</span>';
+  $("whoami").textContent = profile.user;
+  $("sbUser").textContent = profile.user;
+}
+
+function renderEntry(entry) {
+  const results = entry.results || [];
+  const params = entry.params || {};
+  const saved = entry.saved ? '<span class="saved">saved</span>' : "not saved";
+  const pAtK = entry.p_at_k == null ? "" : ` · P@K=${Number(entry.p_at_k).toFixed(4)}`;
+  const downloads = (entry.downloads || []).map(item =>
+    `${esc(item.format)}: ${esc(item.file)}`).join(" · ");
+  const rows = results.map(item =>
+    `<tr><td class="rank">${esc(item.rank)}</td><td>${esc(item.newid)}</td>` +
+    `<td class="title">${esc(item.title || "")}</td><td class="score">${Number(item.score).toFixed(6)}</td>` +
+    `<td>${item.relevant ? "yes" : ""}</td><td class="classes">${esc((item.classes || []).join(", "))}</td></tr>`
+  ).join("");
+  return `<article class="entry" data-id="${esc(entry.id)}">
+    <div class="entry-head">
+      <div>
+        <div class="entry-title">${esc(entry.query_raw)}</div>
+        <div class="entry-meta">${esc(entry.date)} · ${esc(params.model || "?")} · ${esc(params.matching || "?")} · K=${esc(params.K || "?")} · ${saved}${pAtK}</div>
+      </div>
+      <div class="entry-actions">
+        <a class="btn small" href="/search?history=${encodeURIComponent(entry.id)}">Reopen</a>
+        ${entry.saved ? "" : `<button class="btn small" data-action="save">Save</button>`}
+        <a class="btn small" href="/api/history/${encodeURIComponent(entry.id)}/download?format=csv" download>CSV</a>
+        <a class="btn small" href="/api/history/${encodeURIComponent(entry.id)}/download?format=json" download>JSON</a>
+        <button class="btn small" data-action="delete">Delete</button>
+      </div>
+    </div>
+    <div class="entry-body">
+      <details><summary>${results.length} stored result(s)</summary>
+        <table><thead><tr><th>#</th><th>NEWID</th><th>Title</th><th>Score</th><th>Rel.</th><th>Classes</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6" class="empty">No results.</td></tr>'}</tbody></table>
+      </details>
+      ${downloads ? `<div class="downloads">Downloads: ${downloads}</div>` : ""}
+    </div>
+  </article>`;
+}
+
+function bindEntries() {
+  document.querySelectorAll(".entry").forEach(article => {
+    const id = article.dataset.id;
+    article.querySelector('[data-action="save"]')?.addEventListener("click", async event => {
+      event.target.disabled = true;
+      try {
+        await api(`/api/history/${encodeURIComponent(id)}/save`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+        });
+        await load();
+      } catch (error) {
+        showMsg("err", error.message);
+        event.target.disabled = false;
+      }
+    });
+    article.querySelector('[data-action="delete"]')?.addEventListener("click", async () => {
+      if (!window.confirm("Delete this history entry?")) return;
+      try {
+        await api(`/api/history/${encodeURIComponent(id)}`, { method: "DELETE" });
+        await load();
+      } catch (error) { showMsg("err", error.message); }
+    });
+  });
+}
+
+async function load() {
+  try {
+    const profile = await api("/api/profile");
+    if (!profile || profile.user == null) throw new Error("Unexpected profile response.");
+    const counts = { history_count: profile.history_count, saved_count: profile.saved_count };
+    const me = await api("/api/auth/me");
+    renderProfile({ ...profile, user: me.username }, counts);
+    $("linkAdmin").hidden = me.role !== "admin";
+    const payload = savedMode
+      ? await api("/api/saved")
+      : await api("/api/history");
+    $("tabProfile").classList.toggle("active", !savedMode);
+    $("tabSaved").classList.toggle("active", savedMode);
+    $("title").textContent = savedMode ? "Mes recherches" : "Mon profil";
+    $("subtitle").textContent = savedMode
+      ? "Saved searches reopen from stored results without recomputation."
+      : "Your profile, search history and download log.";
+    $("listTitle").textContent = savedMode ? "Saved searches" : "All searches";
+    $("sbSaved").textContent = `${counts.saved_count} saved`;
+    const entries = payload.entries || [];
+    $("entries").innerHTML = entries.length
+      ? entries.map(renderEntry).join("")
+      : `<div class="empty">${savedMode ? "No saved searches yet." : "No search history yet."}</div>`;
+    bindEntries();
+    setStatus("Ready", "ok");
+  } catch (error) {
+    setStatus("Error", "err");
+    showMsg("err", error.message);
+  }
+}
+
+async function logout() {
+  try {
+    await api("/api/auth/logout", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    });
+  } finally { window.location.href = "/login"; }
+}
+
+$("btnLogout").addEventListener("click", logout);
+load();
+</script>
+</body>
+</html>

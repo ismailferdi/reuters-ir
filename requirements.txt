@@ -1,6 +1,5 @@
-numpy
-scipy
 fastapi
 uvicorn
 pydantic
 python-multipart
+matplotlib

@@ -108,13 +108,35 @@ body{margin:0;background:var(--editor);color:var(--text);font:13px/1.45 var(--ui
 .stage{margin-top:6px;color:var(--muted);font-size:12px;min-height:1.2em}
 
 /* Editor area */
-.editor{display:grid;grid-template-rows:auto auto 1fr auto auto;min-width:0;min-height:0}
+.editor{display:grid;grid-template-rows:auto 1fr;min-width:0;min-height:0}
 .tabbar{display:flex;align-items:stretch;height:35px;background:var(--chrome);
   border-bottom:1px solid var(--border)}
 .tab{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--editor);
-  border-top:1px solid var(--accent);border-right:1px solid var(--border);
-  color:var(--text);font:12.5px var(--mono)}
+  border-top:1px solid transparent;border-right:1px solid var(--border);
+  color:var(--muted);font:12.5px var(--mono);cursor:pointer}
+.tab.active{border-top-color:var(--accent);color:var(--text)}
 .tab .muted{color:var(--muted)}
+.panelView{display:grid;grid-template-rows:auto auto 1fr auto auto;min-height:0}
+.panelView[hidden]{display:none}
+.settings{overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr);
+  gap:18px;align-items:start}
+.settings[hidden]{display:none}
+.card{background:var(--raised);border:1px solid var(--border);border-radius:2px;padding:14px}
+.card h2{margin:0 0 12px;font-size:12px;font-weight:600;color:var(--muted)}
+.card .field{margin-bottom:10px}
+.card .field>span{display:block;margin-bottom:4px;color:var(--muted);font-size:12px}
+.card select,.card input[type=number]{width:100%;min-width:0;font:13px var(--ui);color:var(--text);
+  background:var(--input);border:1px solid var(--input-border);border-radius:2px;padding:4px 6px;min-height:28px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eval-figures{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eval-figure{border:1px solid var(--border);background:var(--editor);padding:6px}
+.eval-figure img{width:100%;height:auto;display:block}
+.eval-figure div{padding:5px 2px 0;color:var(--muted);font-size:11px}
+.eval-table{width:100%;border-collapse:collapse;font:11.5px var(--mono)}
+.eval-table th,.eval-table td{padding:3px 6px;border-bottom:1px solid var(--border);text-align:right;line-height:18px}
+.eval-table th:first-child,.eval-table td:first-child{text-align:left}
+.export-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media (max-width:1100px){.settings{grid-template-columns:1fr}.eval-figures{grid-template-columns:1fr}}
 
 .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
   padding:10px 14px;border-bottom:1px solid var(--border)}
@@ -202,9 +224,11 @@ td.empty,tbody td.empty{text-align:left;color:var(--muted);font-family:var(--ui)
 
   <main class="editor">
     <div class="tabbar">
-      <div class="tab"><span id="tabName">Index tables</span></div>
+      <button class="tab active" id="tabTables" type="button"><span id="tabName">Index tables</span></button>
+      <button class="tab" id="tabSettings" type="button">Paramètres de recherche</button>
     </div>
 
+    <section class="panelView" id="tablePanel">
     <div class="toolbar">
       <div class="left">
         <select id="tableSelect" disabled aria-label="Table"></select>
@@ -243,6 +267,58 @@ td.empty,tbody td.empty{text-align:left;color:var(--muted);font-family:var(--ui)
 
     <div class="legend" id="legend"></div>
     <div class="msg" id="viewMsg"></div>
+    </section>
+
+    <section class="settings" id="settingsPanel" hidden>
+      <div class="card">
+        <h2>Paramètres de recherche</h2>
+        <form id="settingsForm">
+          <label class="field"><span>Index</span>
+            <select id="setIndex" aria-label="Saved index"></select>
+          </label>
+          <div class="settings-grid">
+            <label class="field"><span>Weighting model</span>
+              <select id="setModel">
+                <option value="BoW">BoW</option>
+                <option value="F">F</option>
+                <option value="TF">TF</option>
+                <option value="TF-IDF">TF-IDF</option>
+              </select>
+            </label>
+            <label class="field"><span>Matching function</span>
+              <select id="setMatching">
+                <option value="and">Boolean AND</option>
+                <option value="or">Boolean OR</option>
+                <option value="dot">Dot product</option>
+                <option value="cosine">Cosine</option>
+                <option value="dice">Dice</option>
+                <option value="jaccard">Jaccard</option>
+                <option value="euclidean">Euclidean</option>
+              </select>
+            </label>
+            <label class="field"><span>Maximum distinct terms</span>
+              <input id="setMaxTerms" type="number" min="1" max="100" value="10">
+            </label>
+            <label class="field"><span>When exceeded</span>
+              <select id="setPolicy">
+                <option value="refuse">Refuse (HTTP 400)</option>
+                <option value="truncate">Truncate and report</option>
+              </select>
+            </label>
+            <label class="field"><span>Results displayed (K)</span>
+              <input id="setK" type="number" min="1" max="100" value="10">
+            </label>
+          </div>
+          <button class="btn primary" id="btnSaveSettings" type="submit">Save settings</button>
+          <div class="msg" id="settingsMsg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Evaluation dashboard</h2>
+        <div id="evalBody"><div class="muted">Loading…</div></div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -255,10 +331,10 @@ td.empty,tbody td.empty{text-align:left;color:var(--muted);font-family:var(--ui)
 <script>
 const $ = id => document.getElementById(id);
 const MODELS = {
-  F: "Raw frequency",
-  TF: "Normalized frequency",
-  IDF: "Inverse frequency ln(N/df)",
-  TFIDF: "TF × IDF",
+  "BoW": "Presence (1/0)",
+  "F": "Raw frequency",
+  "TF": "Max-normalized frequency",
+  "TF-IDF": "TF × log2 IDF",
 };
 const REPS = {
   docs_terms: "Documents × terms",
@@ -274,11 +350,10 @@ const LIST_HEAD = {
   inverted: ["Term", "Document", "Weight"],
 };
 const STAGES = {
-  tag_clean: "Tag Cleaning",
+  tag_clean: "Tag cleaning",
   normalize: "Normalization",
-  stopwords: "Stopwords",
-  stem: "Stemming",
-  lemmatize: "Lemmatization",
+  stopwords: "Stopword removal",
+  stem: "Porter stemming",
 };
 const ALL_TABLES = Object.keys(MODELS).flatMap(m =>
   Object.keys(REPS).map(r => ({ model: m, rep: r })));
@@ -294,6 +369,7 @@ let view = {
 };
 
 const fmt = n => Number(n).toLocaleString("en-US");
+const metric = value => value === "" || value == null ? "N/A" : Number(value).toFixed(4);
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -355,13 +431,17 @@ $("btnLoad").onclick = async () => {
       headers: { "Content-Type": "application/json" },
       body: "{}",
     });
+    const classLines = Object.entries(d.class_counts || {})
+      .map(([name, count]) => `${name} ${fmt(count)}`).join(" · ");
     $("dataStats").innerHTML = kvHtml([
-      ["Files", fmt(d.files)],
-      ["Documents", fmt(d.documents)],
-      ["Duplicates", fmt(d.duplicates)],
+      ["SGM files", fmt(d.files)],
+      ["Full collection", fmt(d.full_documents)],
+      ["Working corpus", fmt(d.documents)],
+      ["With TOPICS", fmt(d.topic_documents)],
       ["Empty texts", fmt(d.empty_text)],
+      ["Classes", classLines],
     ]);
-    msg("dataMsg", "ok", `Corpus loaded: ${fmt(d.documents)} documents.`);
+    msg("dataMsg", "ok", `Working corpus loaded: ${fmt(d.documents)} unique documents.`);
   } catch (e) {
     msg("dataMsg", "err", e.message);
   } finally {
@@ -373,39 +453,10 @@ $("btnLoad").onclick = async () => {
 
 function renderSteps() {
   const ul = $("steps");
-  ul.innerHTML = "";
-  order.forEach((key, i) => {
-    const li = document.createElement("li");
-    li.className = "step" + (enabled.has(key) ? "" : " off");
-    li.innerHTML = `
-      <label>
-        <input type="checkbox" data-key="${key}" ${enabled.has(key) ? "checked" : ""}>
-        <span class="name">${STAGES[key]}</span>
-      </label>
-      <span class="move">
-        <button class="btn icon" data-move="${i}" data-dir="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
-        <button class="btn icon" data-move="${i}" data-dir="1" aria-label="Move down" ${i === order.length - 1 ? "disabled" : ""}>↓</button>
-      </span>`;
-    ul.appendChild(li);
-  });
+  ul.innerHTML = order.map((key, index) =>
+    `<li class="step"><span class="name">${index + 1}. ${STAGES[key]}</span>
+      <span class="muted">fixed</span></li>`).join("");
 }
-
-$("steps").addEventListener("change", e => {
-  const key = e.target.dataset.key;
-  if (!key) return;
-  e.target.checked ? enabled.add(key) : enabled.delete(key);
-  renderSteps();
-});
-
-$("steps").addEventListener("click", e => {
-  const b = e.target.closest("button[data-move]");
-  if (!b) return;
-  const i = Number(b.dataset.move);
-  const j = i + Number(b.dataset.dir);
-  if (j < 0 || j >= order.length) return;
-  [order[i], order[j]] = [order[j], order[i]];
-  renderSteps();
-});
 
 function showProgress(job) {
   const pct = job.status === "done" ? 100
@@ -418,7 +469,7 @@ function showProgress(job) {
 
 $("btnGen").onclick = async () => {
   const btn = $("btnGen");
-  const steps = order.filter(k => enabled.has(k));
+  const indexName = $("setIndex")?.value || "default";
   btn.disabled = true;
   msg("genMsg", "", "");
   $("bar").style.width = "0%";
@@ -426,7 +477,7 @@ $("btnGen").onclick = async () => {
     const { job_id } = await api("/api/index/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ steps }),
+      body: JSON.stringify({ index_name: indexName }),
     });
     while (true) {
       await sleep(500);
@@ -443,6 +494,7 @@ $("btnGen").onclick = async () => {
       }
     }
     await refresh(true);
+    await loadSettings();
   } catch (e) {
     msg("genMsg", "err", e.message);
   } finally {
@@ -476,13 +528,14 @@ async function refresh(openFirst = false) {
     $("sbIndex").textContent = "";
     $("sbDocs").textContent = `${fmt(s.document_count)} documents · ${fmt(s.vocabulary_size)} terms`;
     $("indexStats").innerHTML = kvHtml([
+      ["Index", esc(s.index_name || "")],
       ["Documents", fmt(s.document_count)],
       ["Vocabulary", fmt(s.vocabulary_size)],
     ]) + stepsHtml(s.steps);
     await loadMeta();
     $("tableSelect").disabled = false;
     if (openFirst || !view.model) {
-      await openTable("F", "docs_terms");
+      await openTable("BoW", "docs_terms");
     } else {
       showInfo();
     }
@@ -597,11 +650,118 @@ $("prev").onclick = () => { view.offset = Math.max(0, view.offset - view.limit);
 $("next").onclick = () => { view.offset += view.limit; loadPage(); };
 $("pageSize").onchange = () => { view.offset = 0; loadPage(); };
 
+/* ---------- search settings and evaluation ---------- */
+
+function showPanel(which) {
+  const settings = which === "settings";
+  $("tablePanel").hidden = settings;
+  $("settingsPanel").hidden = !settings;
+  $("tabTables").classList.toggle("active", !settings);
+  $("tabSettings").classList.toggle("active", settings);
+  if (settings) {
+    loadSettings().catch(e => msg("settingsMsg", "err", e.message));
+    loadEvaluation().catch(e => {
+      $("evalBody").innerHTML = `<div class="msg show err">${esc(e.message)}</div>`;
+    });
+  }
+}
+
+async function loadSettings() {
+  const data = await api("/api/settings/search");
+  const select = $("setIndex");
+  const current = data.settings.index;
+  const indexes = data.indexes || [];
+  select.innerHTML = indexes.length
+    ? indexes.map(item => `<option value="${esc(item.name)}">${esc(item.name)} — ${fmt(item.document_count)} docs</option>`).join("")
+    : `<option value="default">default — no index built yet</option>`;
+  if (![...select.options].some(option => option.value === current)) {
+    select.insertAdjacentHTML("beforeend", `<option value="${esc(current)}">${esc(current)}</option>`);
+  }
+  select.value = current;
+  $("setModel").value = data.settings.model;
+  $("setMatching").value = data.settings.matching;
+  $("setMaxTerms").value = data.settings.max_query_terms;
+  $("setPolicy").value = data.settings.on_exceed;
+  $("setK").value = data.settings.k;
+  msg("settingsMsg", "", "");
+}
+
+async function saveSettings(event) {
+  event.preventDefault();
+  const button = $("btnSaveSettings");
+  button.disabled = true;
+  msg("settingsMsg", "", "");
+  try {
+    const payload = {
+      index: $("setIndex").value,
+      model: $("setModel").value,
+      matching: $("setMatching").value,
+      max_query_terms: Number($("setMaxTerms").value),
+      on_exceed: $("setPolicy").value,
+      k: Number($("setK").value),
+    };
+    const data = await api("/api/settings/search", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    msg("settingsMsg", "ok", "Search settings saved. The search page now uses them.");
+    $("sbIndex").textContent = `Index: ${data.settings.index}`;
+  } catch (e) {
+    msg("settingsMsg", "err", e.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadEvaluation() {
+  const data = await api("/api/evaluation/summary");
+  if (!data.available) {
+    $("evalBody").innerHTML = `<div class="muted">No evaluation reports yet. Run <code>python -m app.evaluation</code>.</div>`;
+    return;
+  }
+  const figures = (data.figures || []).map(item =>
+    `<a class="eval-figure" href="${esc(item.url)}" target="_blank" rel="noopener">
+       <img src="${esc(item.url)}" alt="${esc(item.title)}" loading="lazy">
+       <div>${esc(item.title)}</div></a>`).join("");
+  const rows = (data.summary || []).map(item =>
+    `<tr><td>${esc(item.configuration)}</td><td>${esc(item.form)}</td>` +
+    `<td>${metric(item.MAP)}</td><td>${metric(item["P@10"])}</td>` +
+    `<td>${metric(item["R@20"])}</td><td>${metric(item["F@20"])}</td>` +
+    `<td>${metric(item["R-precision"])}</td><td>${metric(item.MRR)}</td>` +
+    `<td>${metric(item["nDCG@10"])}</td></tr>`).join("");
+  const agreement = (data.agreement || []).map(item =>
+    `<tr><td>${esc(item.metric)}</td><td>${esc(item.ours)}</td>` +
+    `<td>${esc(item.reference)}</td><td>${esc(item.absolute_difference)}</td></tr>`).join("");
+  $("evalBody").innerHTML = `
+    <div class="muted">${fmt(data.document_count || 0)} documents · ${fmt(data.vocabulary_size || 0)} terms</div>
+    <div class="eval-figures" style="margin-top:12px">${figures}</div>
+    <h3 style="font-size:12px;margin:18px 0 6px;color:var(--muted)">Summary table</h3>
+    <div style="max-height:320px;overflow:auto">
+      <table class="eval-table"><thead><tr><th>Configuration</th><th>Form</th><th>MAP</th><th>P@10</th><th>R@20</th><th>F@20</th><th>R-prec</th><th>MRR</th><th>nDCG@10</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    </div>
+    <h3 style="font-size:12px;margin:18px 0 6px;color:var(--muted)">trec_eval agreement</h3>
+    <table class="eval-table"><thead><tr><th>Metric</th><th>Ours</th><th>trec_eval</th><th>|Δ|</th></tr></thead>
+    <tbody>${agreement || '<tr><td colspan="4">No agreement table.</td></tr>'}</tbody></table>
+    <div class="export-links">
+      <a class="btn small" href="${esc(data.summary_url)}" download>summary.csv</a>
+      <a class="btn small" href="${esc(data.summary_markdown_url)}" download>summary.md</a>
+      <a class="btn small" href="${esc(data.qnom_vs_qdesc_url)}" download>Q-nom vs Q-desc</a>
+      <a class="btn small" href="${esc(data.results_url)}" download>evaluation_results.json</a>
+      <a class="btn small" href="/reports/runs/" target="_blank" rel="noopener">TREC runs</a>
+    </div>`;
+}
+
 /* ---------- startup ---------- */
 
 buildSelect();
 renderSteps();
 $("btnLogout").addEventListener("click", logout);
+$("tabTables").addEventListener("click", () => showPanel("tables"));
+$("tabSettings").addEventListener("click", () => showPanel("settings"));
+$("settingsForm").addEventListener("submit", saveSettings);
+loadSettings().catch(e => msg("settingsMsg", "err", e.message));
 api("/api/auth/me")
   .then(me => { $("whoami").textContent = `${me.username} · ${me.role}`; })
   .catch(() => { $("whoami").textContent = ""; });

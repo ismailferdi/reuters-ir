@@ -1,128 +1,149 @@
+"""Pure-Python construction of the four weighting models.
+
+No NumPy or SciPy is used anywhere in the indexing path.  Each model has the
+three required representations:
+
+* ``docs_terms`` -- one posting list per document: ``(term_id, weight)``;
+* ``terms_docs`` -- one posting list per vocabulary term: ``(doc_id, weight)``;
+* ``inverted``   -- the term -> document postings used by search.
+
+The last two contain the same values by definition; both are materialised so
+the admin can inspect and export either representation independently.
+"""
+
 from __future__ import annotations
 
-from typing import Mapping, NamedTuple, Sequence
+import math
+from collections import Counter
+from typing import Mapping, Sequence
 
-import numpy as np
-from scipy import sparse
+MODELS: tuple[str, ...] = ("BoW", "F", "TF", "TF-IDF")
+REPRESENTATIONS: tuple[str, ...] = ("docs_terms", "terms_docs", "inverted")
 
-Matrix = sparse.csr_matrix
+Posting = list[list[int | float]]
+Table = dict[str, list[Posting]]
+Tables = dict[str, Table]
 
-
-class Postings(NamedTuple):
-    """Inverted list as NumPy arrays: for term t, doc_index[indptr[t]:indptr[t+1]]
-    are its documents and weights[...] their weights."""
-    indptr: np.ndarray
-    doc_index: np.ndarray
-    weights: np.ndarray
-
-
-# --- preparation ---------------------------------------------------------
 
 def vocabulary(token_lists: Mapping[str, Sequence[str]]) -> tuple[str, ...]:
-    return tuple(sorted({t for toks in token_lists.values() for t in toks}))
+    return tuple(sorted({term for tokens in token_lists.values() for term in tokens}))
 
 
-def counts(token_lists: Mapping[str, Sequence[str]], vocab: tuple[str, ...]) -> Matrix:
-    """Documents x terms matrix of raw occurrence counts (rows follow token_lists order)."""
-    term_id = {t: i for i, t in enumerate(vocab)}
-    n_docs = len(token_lists)
-    lengths = np.fromiter((len(toks) for toks in token_lists.values()), dtype=np.int64, count=n_docs)
-    total = int(lengths.sum())
-    cols = np.fromiter((term_id[t] for toks in token_lists.values() for t in toks),
-                       dtype=np.int32, count=total)
-    rows = np.repeat(np.arange(n_docs, dtype=np.int32), lengths)
-    return sparse.csr_matrix((np.ones(total, dtype=np.float64), (rows, cols)),
-                             shape=(n_docs, len(vocab)))
+def idf_values(document_frequencies: Sequence[int], n_docs: int) -> tuple[float, ...]:
+    """Unsmoothed base-2 IDF: ``log2(N / df)``."""
+    if n_docs <= 0:
+        return tuple(0.0 for _ in document_frequencies)
+    return tuple(
+        math.log2(n_docs / df) if df > 0 else 0.0
+        for df in document_frequencies
+    )
 
 
-# --- the four models ------------------------------------------------------
-
-def F(c: Matrix) -> Matrix:
-    """Raw frequency: the count of each term in each document."""
-    return c.copy()
-
-
-def TF(c: Matrix) -> Matrix:
-    """Term frequency normalised by the most frequent term of each document."""
-    row_max = np.asarray(c.max(axis=1).todense()).ravel()
-    row_max[row_max == 0] = 1.0                       # empty documents have no entries
-    out = c.copy()
-    out.data = c.data / np.repeat(row_max, np.diff(c.indptr))
-    return out
+def _posting_rows(
+    doc_ids: Sequence[str],
+    vocab: tuple[str, ...],
+    token_lists: Mapping[str, Sequence[str]],
+) -> tuple[list[Counter[str]], tuple[float, ...]]:
+    term_ids = {term: index for index, term in enumerate(vocab)}
+    counters = [Counter(token_lists[doc_id]) for doc_id in doc_ids]
+    df = [0] * len(vocab)
+    for counts in counters:
+        for term in counts:
+            df[term_ids[term]] += 1
+    return counters, tuple(df)
 
 
-def IDF(c: Matrix) -> np.ndarray:
-    """Inverse document frequency per term, natural log, unsmoothed: ln(N / df).
-    Returns a 1-D array with one value per vocabulary term."""
-    n_docs = c.shape[0]
-    df = np.bincount(c.indices, minlength=c.shape[1])
-    idf = np.zeros(c.shape[1], dtype=np.float64)
-    present = df > 0
-    idf[present] = np.log(n_docs / df[present])
-    return idf
+def _model_rows(
+    doc_ids: Sequence[str],
+    vocab: tuple[str, ...],
+    counters: Sequence[Counter[str]],
+    idf: tuple[float, ...],
+    model: str,
+) -> tuple[list[Posting], list[Posting]]:
+    term_ids = {term: index for index, term in enumerate(vocab)}
+    docs_terms: list[Posting] = []
+    terms_docs: list[Posting] = [[] for _ in vocab]
+
+    for doc_index, counts in enumerate(counters):
+        maximum = max(counts.values(), default=0)
+        row: Posting = []
+        for term in sorted(counts, key=term_ids.__getitem__):
+            term_id = term_ids[term]
+            frequency = counts[term]
+            if model == "BoW":
+                weight: float = 1.0
+            elif model == "F":
+                weight = float(frequency)
+            elif model == "TF":
+                weight = frequency / maximum if maximum else 0.0
+            elif model == "TF-IDF":
+                weight = (frequency / maximum if maximum else 0.0) * idf[term_id]
+            else:  # pragma: no cover - guarded by callers
+                raise ValueError(f"Unknown model: {model}")
+            if weight <= 0.0:
+                continue
+            row.append([term_id, weight])
+            terms_docs[term_id].append([doc_index, weight])
+        docs_terms.append(row)
+
+    # Posting lists are already in ascending document order because documents
+    # are processed in index order.
+    return docs_terms, terms_docs
 
 
-def IDF_matrix(c: Matrix, idf: np.ndarray) -> Matrix:
-    """Documents x terms matrix holding IDF(t) at each position where term t occurs.
-    This is the 2-D form of the IDF model, so it can be stored like the others."""
-    out = c.copy()
-    out.data = idf[c.indices]
-    out.eliminate_zeros()
-    return out
+def build_index(
+    token_lists: Mapping[str, Sequence[str]],
+    doc_ids: Sequence[str] | None = None,
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[float, ...], Tables]:
+    """Build every model/representation.
 
+    Returns ``(doc_ids, vocab, idf, tables)``.  When ``doc_ids`` is omitted the
+    mapping's insertion order is used; callers normally pass NEWIDs sorted
+    numerically so ties and serialised output are deterministic.
+    """
+    if doc_ids is None:
+        doc_ids = tuple(token_lists)
+    else:
+        doc_ids = tuple(doc_ids)
+    if len(set(doc_ids)) != len(doc_ids):
+        raise ValueError("doc_ids must be unique")
+    if set(doc_ids) != set(token_lists):
+        raise ValueError("doc_ids and token_lists must describe the same documents")
 
-def TFIDF(tf: Matrix, idf: np.ndarray) -> Matrix:
-    """TF multiplied by IDF. Terms with IDF 0 are removed."""
-    out = tf.copy()
-    out.data = tf.data * idf[tf.indices]
-    out.eliminate_zeros()
-    return out
-
-
-# --- the three representations -------------------------------------------
-
-def docs_terms(m: Matrix) -> Matrix:
-    """Documents x terms."""
-    return m.tocsr()
-
-
-def terms_docs(m: Matrix) -> Matrix:
-    """Terms x documents (transpose, stored row-major by term)."""
-    return m.T.tocsr()
-
-
-def inverted(m: Matrix) -> Postings:
-    """Inverted list (posting lists). Shares its arrays with terms_docs(m)."""
-    td = terms_docs(m)
-    return Postings(td.indptr, td.indices, td.data)
-
-
-# --- memory --------------------------------------------------------------
-
-def csr_bytes(m: Matrix) -> int:
-    return m.data.nbytes + m.indices.nbytes + m.indptr.nbytes
-
-
-def postings_bytes(p: Postings) -> int:
-    return p.indptr.nbytes + p.doc_index.nbytes + p.weights.nbytes
-
-
-
-def build_tables(token_lists: Mapping[str, Sequence[str]]):
-    """Return (doc_ids, vocab, idf, tables). tables maps model -> representation -> object."""
-    doc_ids = tuple(token_lists)
     vocab = vocabulary(token_lists)
-    c = counts(token_lists, vocab)
-    idf = IDF(c)
-    tf = TF(c)
-    tables = {
-        "F": _three(F(c)),
-        "TF": _three(tf),
-        "IDF": _three(IDF_matrix(c, idf)),
-        "TFIDF": _three(TFIDF(tf, idf)),
-    }
+    counters, df = _posting_rows(doc_ids, vocab, token_lists)
+    idf = idf_values(df, len(doc_ids))
+
+    tables: Tables = {}
+    for model in MODELS:
+        docs_terms, terms_docs = _model_rows(doc_ids, vocab, counters, idf, model)
+        # inverted is an explicitly independent copy of the term postings.
+        inverted = [[] for _ in vocab]
+        for term_id, postings in enumerate(terms_docs):
+            inverted[term_id] = [[doc_index, weight] for doc_index, weight in postings]
+        tables[model] = {
+            "docs_terms": docs_terms,
+            "terms_docs": terms_docs,
+            "inverted": inverted,
+        }
     return doc_ids, vocab, idf, tables
 
 
-def _three(m: Matrix) -> dict[str, object]:
-    return {"docs_terms": docs_terms(m), "terms_docs": terms_docs(m), "inverted": inverted(m)}
+def build_tables(
+    token_lists: Mapping[str, Sequence[str]],
+    doc_ids: Sequence[str] | None = None,
+):
+    """Backward-compatible name for :func:`build_index`."""
+    return build_index(token_lists, doc_ids)
+
+
+def doc_squared_norms(rows: Sequence[Posting]) -> tuple[float, ...]:
+    return tuple(sum(float(weight) ** 2 for _, weight in row) for row in rows)
+
+
+def representation_size(rows: Sequence[Posting]) -> tuple[int, int]:
+    """Return ``(nnz, approximate JSON bytes)`` for an admin summary."""
+    nnz = sum(len(row) for row in rows)
+    # Two numbers per posting plus brackets/commas. This is an estimate used
+    # only for the admin overview; storage reports its real byte count.
+    return nnz, nnz * 18

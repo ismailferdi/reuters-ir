@@ -1,0 +1,8 @@
+{
+  "index": "default",
+  "model": "TF-IDF",
+  "matching": "cosine",
+  "max_query_terms": 10,
+  "on_exceed": "truncate",
+  "k": 10
+}

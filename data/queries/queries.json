@@ -1,0 +1,45 @@
+{
+  "frozen": "2026-12-05",
+  "classes": [
+    {
+      "class": "earn",
+      "description": "corporate earnings profit quarterly results"
+    },
+    {
+      "class": "acq",
+      "description": "acquisition merger takeover stake"
+    },
+    {
+      "class": "money-fx",
+      "description": "dollar foreign exchange currency intervention"
+    },
+    {
+      "class": "crude",
+      "description": "crude oil prices output opec"
+    },
+    {
+      "class": "grain",
+      "description": "grain wheat corn harvest exports"
+    },
+    {
+      "class": "trade",
+      "description": "trade deficit imports exports tariffs"
+    },
+    {
+      "class": "interest",
+      "description": "interest rates central bank"
+    },
+    {
+      "class": "ship",
+      "description": "shipping freighter vessel port tanker"
+    },
+    {
+      "class": "coffee",
+      "description": "coffee crop prices exports brazil"
+    },
+    {
+      "class": "gold",
+      "description": "gold prices bullion market"
+    }
+  ]
+}

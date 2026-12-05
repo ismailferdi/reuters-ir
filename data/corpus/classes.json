@@ -1,0 +1,6701 @@
+{
+  "classes": [
+    "earn",
+    "acq",
+    "money-fx",
+    "crude",
+    "grain",
+    "trade",
+    "interest",
+    "ship",
+    "coffee",
+    "gold"
+  ],
+  "class_counts": {
+    "earn": 113,
+    "acq": 122,
+    "money-fx": 117,
+    "crude": 124,
+    "grain": 121,
+    "trade": 116,
+    "interest": 110,
+    "ship": 111,
+    "coffee": 110,
+    "gold": 110
+  },
+  "documents": {
+    "5": {
+      "classes": [
+        "grain",
+        "wheat",
+        "corn",
+        "barley",
+        "oat",
+        "sorghum"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6": {
+      "classes": [
+        "veg-oil",
+        "linseed",
+        "lin-oil",
+        "soy-oil",
+        "sun-oil",
+        "soybean",
+        "oilseed",
+        "corn",
+        "sunseed",
+        "grain",
+        "sorghum",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12": {
+      "classes": [
+        "earn",
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "14": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "18": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "19": {
+      "classes": [
+        "wheat",
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "23": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "24": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "27": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "36": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "37": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "38": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "40": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "41": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "42": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "44": {
+      "classes": [
+        "acq",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "45": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "47": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "49": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "50": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "53": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "56": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "57": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "59": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "64": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "65": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "66": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "68": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "71": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "74": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "75": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "82": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "83": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "85": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "86": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "87": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "89": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "93": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "96": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "97": {
+      "classes": [
+        "grain",
+        "wheat",
+        "corn",
+        "oat",
+        "rye",
+        "sorghum",
+        "soybean",
+        "oilseed"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "98": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "106": {
+      "classes": [
+        "grain",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "108": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "110": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "113": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "123": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "124": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "125": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "126": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "127": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "128": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "129": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "130": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "134": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "135": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "136": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "138": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "139": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "140": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "142": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "143": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "144": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "145": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "146": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "147": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "151": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "152": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "153": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "157": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "160": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "162": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "163": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "164": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "165": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "166": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "167": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "168": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "169": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "180": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "183": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "185": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "186": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "187": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "189": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "191": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "193": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "194": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "196": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "197": {
+      "classes": [
+        "grain",
+        "corn",
+        "oat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "199": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "201": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "202": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "210": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "211": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "212": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "214": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "221": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "225": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "228": {
+      "classes": [
+        "grain",
+        "rice"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "232": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "233": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "235": {
+      "classes": [
+        "grain",
+        "wheat",
+        "rice",
+        "veg-oil",
+        "soybean",
+        "sugar",
+        "rubber",
+        "copra-cake",
+        "corn",
+        "palm-oil",
+        "palmkernel",
+        "coffee",
+        "tea",
+        "plywood",
+        "soy-meal",
+        "cotton"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "236": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "237": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "241": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "242": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "246": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "247": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "248": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "249": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "253": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "254": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "256": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "260": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "271": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "273": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "275": {
+      "classes": [
+        "tea",
+        "cocoa",
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "279": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "281": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "290": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "296": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "298": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "299": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "302": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "304": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "307": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "309": {
+      "classes": [
+        "gold",
+        "platinum",
+        "strategic-metal"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "312": {
+      "classes": [
+        "trade",
+        "bop"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "314": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "315": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "317": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "322": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "327": {
+      "classes": [
+        "meal-feed",
+        "soy-meal",
+        "tapioca",
+        "grain",
+        "corn",
+        "cornglutenfeed",
+        "citruspulp",
+        "oilseed",
+        "rapeseed",
+        "rape-meal"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "331": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "334": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "336": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "338": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "341": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "342": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "345": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "349": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "352": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "353": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "354": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "356": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "361": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "362": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "366": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "368": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "369": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "371": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "372": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "376": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "378": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "379": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "381": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "383": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "387": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "388": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "389": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "390": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "392": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "393": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "395": {
+      "classes": [
+        "grain",
+        "wheat",
+        "corn",
+        "barley"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "396": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "398": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "399": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "400": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "401": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "402": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "404": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "405": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "406": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "407": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "408": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "409": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "410": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "411": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "417": {
+      "classes": [
+        "grain",
+        "oat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "418": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "420": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "422": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "423": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "424": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "425": {
+      "classes": [
+        "grain",
+        "wheat",
+        "wool",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "435": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "436": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "438": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "439": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "440": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "441": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "442": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "447": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "448": {
+      "classes": [
+        "gold",
+        "acq",
+        "platinum"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "449": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "455": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "456": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "459": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "461": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "464": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "466": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "467": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "470": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "473": {
+      "classes": [
+        "earn",
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "474": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "475": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "478": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "480": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "483": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "484": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "488": {
+      "classes": [
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "489": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "490": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "494": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "496": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "497": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "498": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "501": {
+      "classes": [
+        "grain",
+        "corn",
+        "wheat",
+        "barley"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "502": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "504": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "505": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "506": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "508": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "509": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "511": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "512": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "513": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "514": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "516": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "517": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "518": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "519": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "521": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "522": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "524": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "528": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "529": {
+      "classes": [
+        "earn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "532": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "543": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "545": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "547": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "550": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "551": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "553": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "558": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "559": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "562": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "677": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "679": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "682": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "694": {
+      "classes": [
+        "oilseed",
+        "grain",
+        "soybean",
+        "wheat",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "697": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "703": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "704": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "706": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "708": {
+      "classes": [
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "709": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "712": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "714": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "718": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "724": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "725": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "730": {
+      "classes": [
+        "earn",
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "732": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "733": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "735": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "736": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "741": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "742": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "745": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "748": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "754": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "757": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "762": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "764": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "767": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "768": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "787": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "791": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "797": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "820": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "835": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "836": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "840": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "842": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "843": {
+      "classes": [
+        "gnp",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "844": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "849": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "850": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "851": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "853": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "855": {
+      "classes": [
+        "grain",
+        "oat",
+        "corn",
+        "oilseed",
+        "soybean"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "856": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "857": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "872": {
+      "classes": [
+        "money-fx",
+        "yen",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "873": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "874": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "875": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "882": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "894": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "900": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "901": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "903": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "904": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "913": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "915": {
+      "classes": [
+        "money-fx",
+        "saudriyal"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "918": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "924": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "925": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "926": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "930": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "932": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "934": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "939": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "941": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "942": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "943": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "945": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "952": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "953": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "960": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "963": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "969": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "977": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "978": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "982": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "985": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "988": {
+      "classes": [
+        "earn",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "991": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "999": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1000": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1008": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1020": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1022": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1026": {
+      "classes": [
+        "coffee",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1029": {
+      "classes": [
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1030": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1052": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1057": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1067": {
+      "classes": [
+        "grain",
+        "wheat",
+        "barley"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1069": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1072": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1078": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1082": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1085": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1088": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1094": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1112": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1120": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1125": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1131": {
+      "classes": [
+        "grain",
+        "corn",
+        "sorghum"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1154": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1185": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1197": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1199": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1201": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1207": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1210": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1212": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1215": {
+      "classes": [
+        "meal-feed",
+        "soy-meal",
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1226": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1246": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1257": {
+      "classes": [
+        "grain",
+        "wheat",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1268": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1273": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1295": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1299": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1306": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1312": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1324": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1331": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1335": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1343": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1347": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1356": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1369": {
+      "classes": [
+        "grain",
+        "corn",
+        "sorghum"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1377": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1387": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1388": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1395": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1396": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1399": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1405": {
+      "classes": [
+        "grain",
+        "cotton",
+        "wheat",
+        "oat",
+        "oilseed",
+        "soybean"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1406": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1421": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1427": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1457": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1478": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1499": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1503": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1514": {
+      "classes": [
+        "dlr",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1521": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1533": {
+      "classes": [
+        "money-fx",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1553": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1556": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1557": {
+      "classes": [
+        "livestock",
+        "carcass",
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1560": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1570": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1579": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1582": {
+      "classes": [
+        "grain",
+        "corn",
+        "sorghum",
+        "oilseed",
+        "sunseed",
+        "soybean"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1588": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1590": {
+      "classes": [
+        "grain",
+        "wheat",
+        "cotton",
+        "rice"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1607": {
+      "classes": [
+        "gold",
+        "copper"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1611": {
+      "classes": [
+        "bop",
+        "trade",
+        "gnp"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1616": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1623": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1631": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1640": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1652": {
+      "classes": [
+        "grain",
+        "barley",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1656": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1661": {
+      "classes": [
+        "nat-gas",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1674": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1675": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1680": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1686": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1692": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1709": {
+      "classes": [
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1711": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1715": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1723": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1724": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1731": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1772": {
+      "classes": [
+        "livestock",
+        "carcass",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1777": {
+      "classes": [
+        "grain",
+        "corn",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1792": {
+      "classes": [
+        "grain",
+        "wheat",
+        "oilseed",
+        "soybean"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1799": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1809": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1811": {
+      "classes": [
+        "money-fx",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1839": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1842": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1843": {
+      "classes": [
+        "grain",
+        "corn",
+        "sorghum"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1845": {
+      "classes": [
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1851": {
+      "classes": [
+        "gas",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1856": {
+      "classes": [
+        "crude",
+        "gas",
+        "fuel"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1863": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1871": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1875": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1878": {
+      "classes": [
+        "crude",
+        "gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1880": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1882": {
+      "classes": [
+        "grain",
+        "cotton",
+        "rice",
+        "oilseed",
+        "soybean"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1889": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1890": {
+      "classes": [
+        "bop",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1897": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1901": {
+      "classes": [
+        "grain",
+        "wheat",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1902": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1904": {
+      "classes": [
+        "ship",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1907": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1909": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1910": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1915": {
+      "classes": [
+        "grain",
+        "rice"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1916": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1918": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1926": {
+      "classes": [
+        "money-fx",
+        "dlr",
+        "yen"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1931": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1932": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1940": {
+      "classes": [
+        "reserves",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1942": {
+      "classes": [
+        "silver",
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1943": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1948": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1949": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1951": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1952": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1960": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1961": {
+      "classes": [
+        "trade",
+        "bop"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1963": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1964": {
+      "classes": [
+        "trade",
+        "bop"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1967": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1970": {
+      "classes": [
+        "grain",
+        "potato",
+        "wheat",
+        "barley",
+        "meal-feed",
+        "soy-meal",
+        "hog",
+        "carcass",
+        "livestock"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1971": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1976": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1980": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1982": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1983": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1990": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "1995": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2003": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2004": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2007": {
+      "classes": [
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2008": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2012": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2022": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2025": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2044": {
+      "classes": [
+        "grain",
+        "wheat",
+        "barley",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2046": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2061": {
+      "classes": [
+        "earn",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2064": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2073": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2074": {
+      "classes": [
+        "grain",
+        "wheat",
+        "copper"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2095": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2115": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2121": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2155": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2169": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2171": {
+      "classes": [
+        "grain",
+        "barley"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2172": {
+      "classes": [
+        "grain",
+        "barley",
+        "wheat",
+        "corn",
+        "oilseed",
+        "rapeseed"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2174": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2175": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2178": {
+      "classes": [
+        "money-fx",
+        "yen"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2181": {
+      "classes": [
+        "money-fx",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2183": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2187": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2190": {
+      "classes": [
+        "money-fx",
+        "dlr",
+        "yen"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2191": {
+      "classes": [
+        "grain",
+        "wheat",
+        "barley"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2217": {
+      "classes": [
+        "grain",
+        "wheat",
+        "barley",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2223": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2228": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2231": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2232": {
+      "classes": [
+        "grain",
+        "barley"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2264": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2278": {
+      "classes": [
+        "gnp",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2286": {
+      "classes": [
+        "money-fx",
+        "yen"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2310": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2326": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2327": {
+      "classes": [
+        "money-fx",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2336": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2352": {
+      "classes": [
+        "trade",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2354": {
+      "classes": [
+        "money-fx",
+        "dlr",
+        "yen"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2358": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2359": {
+      "classes": [
+        "trade",
+        "sugar",
+        "cotton",
+        "groundnut",
+        "oilseed"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2367": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2382": {
+      "classes": [
+        "grain",
+        "wheat",
+        "corn",
+        "soybean",
+        "oilseed"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2383": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2406": {
+      "classes": [
+        "money-fx",
+        "can"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2411": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2417": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2425": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2436": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2449": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2452": {
+      "classes": [
+        "money-fx",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2456": {
+      "classes": [
+        "grain",
+        "corn",
+        "oilseed",
+        "soybean",
+        "veg-oil",
+        "soy-oil",
+        "meal-feed",
+        "soy-meal",
+        "cotton"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2467": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2499": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2508": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2511": {
+      "classes": [
+        "trade",
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2515": {
+      "classes": [
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2517": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2521": {
+      "classes": [
+        "coffee",
+        "oilseed",
+        "soybean",
+        "trade",
+        "sugar",
+        "cocoa"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2522": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2524": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2530": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2535": {
+      "classes": [
+        "trade",
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2542": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2550": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2553": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2559": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2565": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2576": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2585": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2595": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2599": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2601": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2606": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2617": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2618": {
+      "classes": [
+        "jobs",
+        "ipi",
+        "gnp",
+        "income",
+        "trade",
+        "retail"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2620": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2622": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2623": {
+      "classes": [
+        "dlr",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2626": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2633": {
+      "classes": [
+        "dlr",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2635": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2648": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2678": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2681": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2683": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2688": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2697": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2709": {
+      "classes": [
+        "interest",
+        "gnp"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2725": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2727": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2741": {
+      "classes": [
+        "grain",
+        "wheat",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2747": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2749": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2762": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2765": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2767": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2775": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2777": {
+      "classes": [
+        "sugar",
+        "corn",
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2782": {
+      "classes": [
+        "gold",
+        "platinum",
+        "palladium",
+        "nickel",
+        "copper"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2785": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2819": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2828": {
+      "classes": [
+        "ship",
+        "gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2838": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2848": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2853": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2857": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2862": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2864": {
+      "classes": [
+        "grain",
+        "wheat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2880": {
+      "classes": [
+        "gold",
+        "platinum",
+        "palladium",
+        "copper",
+        "nickel"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2913": {
+      "classes": [
+        "grain",
+        "corn",
+        "cornglutenfeed",
+        "meal-feed"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2922": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2925": {
+      "classes": [
+        "interest",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2944": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2947": {
+      "classes": [
+        "grain",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2952": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2954": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2955": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2957": {
+      "classes": [
+        "crude",
+        "fuel",
+        "jet"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2958": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2959": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2966": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2968": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2970": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2971": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2973": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2975": {
+      "classes": [
+        "cotton",
+        "sugar",
+        "veg-oil",
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2979": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2983": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2985": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2993": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2996": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "2998": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3001": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3002": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3003": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3006": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3007": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3015": {
+      "classes": [
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3017": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3019": {
+      "classes": [
+        "trade",
+        "gnp",
+        "bop",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3020": {
+      "classes": [
+        "interest",
+        "money-fx",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3028": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3031": {
+      "classes": [
+        "money-fx",
+        "gnp"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3034": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3040": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3043": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3044": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3046": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3047": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3048": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3060": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3065": {
+      "classes": [
+        "trade",
+        "bop",
+        "money-fx",
+        "crude",
+        "gnp",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3067": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3068": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3076": {
+      "classes": [
+        "money-fx",
+        "dlr",
+        "dmk"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3078": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3082": {
+      "classes": [
+        "grain",
+        "oilseed"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3084": {
+      "classes": [
+        "grain",
+        "meal-feed",
+        "carcass",
+        "soy-meal",
+        "livestock"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3087": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3088": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3092": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3103": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3110": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3111": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3115": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3121": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3122": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3128": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3131": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3132": {
+      "classes": [
+        "grain",
+        "wheat",
+        "barley"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3133": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3134": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3137": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3138": {
+      "classes": [
+        "grain",
+        "wheat",
+        "corn"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3145": {
+      "classes": [
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3146": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3159": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3162": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3164": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3169": {
+      "classes": [
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3174": {
+      "classes": [
+        "acq",
+        "crude",
+        "nat-gas"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3187": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3189": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3191": {
+      "classes": [
+        "grain",
+        "corn",
+        "sugar"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3192": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3199": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3204": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3217": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3219": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3222": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3253": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3256": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3259": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3267": {
+      "classes": [
+        "money-fx",
+        "dlr",
+        "trade",
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3283": {
+      "classes": [
+        "interest",
+        "stg"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3285": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3292": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3303": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3310": {
+      "classes": [
+        "cocoa",
+        "coffee",
+        "sugar",
+        "heat"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3322": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3327": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3329": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3332": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3338": {
+      "classes": [
+        "trade",
+        "bop",
+        "money-fx",
+        "dlr"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3342": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3347": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3349": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3354": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3360": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3364": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3365": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3371": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3386": {
+      "classes": [
+        "grain",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3389": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3411": {
+      "classes": [
+        "gnp",
+        "cpi",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3419": {
+      "classes": [
+        "money-fx",
+        "dlr",
+        "yen"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3421": {
+      "classes": [
+        "money-fx",
+        "dlr",
+        "yen"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3430": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3433": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3435": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3440": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3441": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3442": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3446": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3448": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3449": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3452": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3455": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3461": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3473": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3482": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3483": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3493": {
+      "classes": [
+        "interest",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3504": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3507": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3509": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3512": {
+      "classes": [
+        "trade",
+        "bop"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3514": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3524": {
+      "classes": [
+        "money-supply",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3526": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3528": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3532": {
+      "classes": [
+        "money-fx",
+        "yen",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3533": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3534": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3535": {
+      "classes": [
+        "money-fx",
+        "stg",
+        "can"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3539": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3542": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3553": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3554": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3556": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3559": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3563": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3571": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3572": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3574": {
+      "classes": [
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3584": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3592": {
+      "classes": [
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3593": {
+      "classes": [
+        "trade",
+        "money-fx",
+        "cpi",
+        "reserves"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3610": {
+      "classes": [
+        "bop",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3612": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3615": {
+      "classes": [
+        "bop",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3625": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3646": {
+      "classes": [
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3666": {
+      "classes": [
+        "money-fx",
+        "stg"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3690": {
+      "classes": [
+        "trade",
+        "sugar"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3694": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3702": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3704": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3729": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3735": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3762": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3770": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3793": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3796": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3825": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3830": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3869": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3902": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3931": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3955": {
+      "classes": [
+        "coffee",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3973": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3982": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "3997": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4005": {
+      "classes": [
+        "interest",
+        "retail",
+        "ipi"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4026": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4027": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4031": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4038": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4048": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4049": {
+      "classes": [
+        "ship",
+        "iron-steel"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4051": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4058": {
+      "classes": [
+        "acq",
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4061": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4063": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4066": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4071": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4078": {
+      "classes": [
+        "bop",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4084": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4088": {
+      "classes": [
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4090": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4114": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4115": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4131": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4147": {
+      "classes": [
+        "cocoa",
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4156": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4158": {
+      "classes": [
+        "acq",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4171": {
+      "classes": [
+        "ship",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4172": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4188": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4203": {
+      "classes": [
+        "grain",
+        "wheat",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4209": {
+      "classes": [
+        "acq",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4238": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4259": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4267": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4275": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4298": {
+      "classes": [
+        "money-fx",
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4328": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4345": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4349": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4407": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4409": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4449": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4455": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4458": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4480": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4483": {
+      "classes": [
+        "interest"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4509": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4513": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4552": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4595": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4603": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4617": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4629": {
+      "classes": [
+        "trade",
+        "bop"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4632": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4635": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4638": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4640": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4648": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4654": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4708": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4711": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4717": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4735": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4739": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4740": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4778": {
+      "classes": [
+        "ship",
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4781": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4785": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4816": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4832": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4835": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4845": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4903": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4953": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "4987": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5002": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5057": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5134": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5146": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5154": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5156": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5160": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5169": {
+      "classes": [
+        "trade",
+        "veg-oil"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5189": {
+      "classes": [
+        "bop",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5191": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5209": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5220": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5236": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5255": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5274": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5278": {
+      "classes": [
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5280": {
+      "classes": [
+        "money-fx",
+        "trade"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5292": {
+      "classes": [
+        "veg-oil",
+        "palm-oil",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5323": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5330": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5334": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5471": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5481": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5499": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5526": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5541": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5542": {
+      "classes": [
+        "trade",
+        "ship",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5553": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5558": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5564": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5567": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5570": {
+      "classes": [
+        "trade",
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5630": {
+      "classes": [
+        "ship",
+        "crude",
+        "fuel"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5734": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5818": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5852": {
+      "classes": [
+        "ship",
+        "trade",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5866": {
+      "classes": [
+        "ship",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5870": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5932": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "5958": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6218": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6404": {
+      "classes": [
+        "ship",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6436": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6541": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6588": {
+      "classes": [
+        "grain",
+        "corn",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6595": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6632": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6652": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6658": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6714": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6872": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6912": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6941": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6957": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "6985": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7023": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7088": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7103": {
+      "classes": [
+        "grain",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7104": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7119": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7124": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7143": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7166": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7196": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7367": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7406": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7500": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7534": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7629": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7642": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7645": {
+      "classes": [
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7775": {
+      "classes": [
+        "silver",
+        "copper",
+        "lead",
+        "zinc",
+        "gold",
+        "strategic-metal"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7792": {
+      "classes": [
+        "grain",
+        "corn",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7823": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7888": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7959": {
+      "classes": [
+        "acq",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7961": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "7985": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8009": {
+      "classes": [
+        "ship",
+        "grain"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8068": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8105": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8109": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8149": {
+      "classes": [
+        "trade",
+        "coffee",
+        "rubber",
+        "palm-oil"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8159": {
+      "classes": [
+        "veg-oil",
+        "palm-oil",
+        "rape-oil",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8188": {
+      "classes": [
+        "crude",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8193": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8197": {
+      "classes": [
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8200": {
+      "classes": [
+        "coffee",
+        "ship"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8331": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8757": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8854": {
+      "classes": [
+        "acq",
+        "gold",
+        "silver",
+        "zinc",
+        "lead"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8857": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8877": {
+      "classes": [
+        "acq",
+        "gold",
+        "silver",
+        "lead",
+        "zinc"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8903": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8948": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "8950": {
+      "classes": [
+        "ship",
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9104": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9153": {
+      "classes": [
+        "coffee",
+        "tea",
+        "rubber"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9190": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9265": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9453": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9489": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9654": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9680": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9799": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9853": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "9866": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10014": {
+      "classes": [
+        "coffee",
+        "cocoa",
+        "sugar"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10100": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10214": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10216": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10268": {
+      "classes": [
+        "trade",
+        "grain",
+        "wheat",
+        "tea",
+        "coffee",
+        "iron-steel",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10406": {
+      "classes": [
+        "trade",
+        "grain",
+        "wheat",
+        "coffee",
+        "tea",
+        "iron-steel",
+        "crude"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10485": {
+      "classes": [
+        "gold",
+        "silver",
+        "zinc",
+        "lead"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10546": {
+      "classes": [
+        "gold",
+        "money-fx"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10640": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10662": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10682": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10752": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10811": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10868": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10876": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10902": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10959": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10969": {
+      "classes": [
+        "acq",
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "10994": {
+      "classes": [
+        "acq",
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11183": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11224": {
+      "classes": [
+        "tin",
+        "sugar",
+        "grain",
+        "wheat",
+        "cocoa",
+        "coffee",
+        "rubber"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11265": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11341": {
+      "classes": [
+        "coffee",
+        "sugar",
+        "cocoa"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11372": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11462": {
+      "classes": [
+        "coffee",
+        "sugar",
+        "cocoa"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11627": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11638": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11816": {
+      "classes": [
+        "coffee",
+        "acq"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11830": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11839": {
+      "classes": [
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11852": {
+      "classes": [
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11866": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11882": {
+      "classes": [
+        "gnp",
+        "coffee",
+        "bop"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "11949": {
+      "classes": [
+        "gnp",
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12008": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12011": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12152": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12208": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12340": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12355": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12399": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12424": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12426": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12442": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12465": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12490": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12655": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "NOT-USED"
+    },
+    "12689": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "NOT-USED"
+    },
+    "12701": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "NOT-USED"
+    },
+    "12796": {
+      "classes": [
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12814": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12843": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12963": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "12987": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13116": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13170": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13190": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13201": {
+      "classes": [
+        "coffee"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13690": {
+      "classes": [
+        "gold",
+        "reserves"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13757": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "13791": {
+      "classes": [
+        "gold",
+        "reserves"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "14572": {
+      "classes": [
+        "gold",
+        "silver",
+        "copper",
+        "zinc",
+        "lead"
+      ],
+      "lewissplit": "TRAIN"
+    },
+    "14842": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "15411": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "15471": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "15481": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "15803": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "15811": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16009": {
+      "classes": [
+        "money-fx",
+        "grain",
+        "cotton",
+        "livestock",
+        "gold",
+        "silver"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16149": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16162": {
+      "classes": [
+        "gold",
+        "platinum"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16212": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16248": {
+      "classes": [
+        "gold",
+        "silver",
+        "platinum"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16286": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16589": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16604": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "TEST"
+    },
+    "16971": {
+      "classes": [
+        "acq",
+        "gold",
+        "silver",
+        "copper"
+      ],
+      "lewissplit": "NOT-USED"
+    },
+    "17011": {
+      "classes": [
+        "gold"
+      ],
+      "lewissplit": "NOT-USED"
+    }
+  }
+}

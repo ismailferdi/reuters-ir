@@ -3,6 +3,7 @@
 __pycache__/
 data/config/search.json
 data/auth/users.json
+data/users/
 data/indexes/reuters_phase1_index.json
 !data/config/
 !data/indexes/

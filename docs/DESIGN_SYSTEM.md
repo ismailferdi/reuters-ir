@@ -201,8 +201,9 @@ captures at 1440x1000, 768x1000 and 360x900.
   and the progress UI only renders for queued/running jobs. The loaded corpus
   and existing index are shown in the final admin screenshot.
 - `trec_eval` 10.0-rc4 was compiled locally at `/tmp/trec_eval/trec_eval`; the
-  agreement table is in `reports/trec_eval_agreement.csv`. A fresh checkout
-  without the binary will show the explicit “not installed” row.
+  agreement table is written under the local, git-ignored `reports/`
+  directory. A fresh checkout without the binary will show the explicit
+  “not installed” row after the evaluation CLI is run.
 - Automated browser verification is Chromium/Playwright. Firefox/Safari and a
   manual screen-reader pass were not run; the semantic roles and axe results are
   the evidence available. No analytics or external requests are present.

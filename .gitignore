@@ -12,3 +12,7 @@ data/indexes/reuters_phase1_index.json
 frontend/node_modules/
 frontend/test-results/
 frontend/playwright-report/
+/AGENTS.md
+/PROJECT_EXPLAINED.md
+/RAPPORT_RI_PHASE_1_2.docx
+/reports/

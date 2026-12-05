@@ -148,7 +148,7 @@ readable version-3 indexes.
 
 ## Evaluation
 
-The checked-in results are in `reports/`:
+Evaluation outputs are generated locally under `reports/` (ignored by Git):
 
 - `runs/` — 26 TREC run files
 - `fig_models_pr.png`, `fig_functions_pr.png`, `fig_ap_histogram.png`,
@@ -215,6 +215,4 @@ evaluation; set
 
 ## More documentation
 
-- `PROJECT_EXPLAINED.md` — full architecture and code walkthrough.
-- `AGENTS.md` — short operational guide.
-- `reports/REPORT_NOTES.md` — decisions, evaluation analysis and deviations.
+- `docs/DESIGN_SYSTEM.md` — UI architecture, Astryx theme, responsive and accessibility handoff.

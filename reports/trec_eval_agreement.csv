@@ -1,6 +1,0 @@
-metric,ours,reference,reference_tool,absolute_difference
-MAP,0.6564700807894002,0.6565,trec_eval,2.9919210599804735e-05
-P@10,0.97,0.97,trec_eval,0.0
-R-precision,0.6467513295756258,0.6468,trec_eval,4.867042437428637e-05
-MRR,0.95,0.95,trec_eval,0.0
-nDCG@10,0.9632078742786467,0.9632,trec_eval,7.874278646791133e-06

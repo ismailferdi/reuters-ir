@@ -42,6 +42,9 @@ body{margin:0;background:var(--editor);color:var(--text);font:13px/1.45 var(--ui
   background:var(--chrome);border-bottom:1px solid var(--border);font-size:13px}
 .titlebar .name{color:var(--text)}
 .titlebar .name span{color:var(--muted)}
+.titlebar .right{display:flex;align-items:center;gap:10px;min-width:0}
+.titlebar .whoami{font:12px var(--mono);color:var(--muted);max-width:240px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
 
 /* Badges */
 .badge{font:12px var(--mono);padding:1px 8px;border:1px solid var(--input-border);
@@ -155,7 +158,11 @@ td.snippet{color:var(--muted);max-width:520px}
 
 <header class="titlebar">
   <div class="name"><span></span>User</div>
-  <span id="status" class="badge">Loading…</span>
+  <div class="right">
+    <span id="whoami" class="whoami"></span>
+    <button class="btn small" id="btnLogout" type="button">Sign out</button>
+    <span id="status" class="badge">Loading…</span>
+  </div>
 </header>
 
 <div class="workbench">
@@ -292,6 +299,18 @@ async function api(url, opts = {}) {
     throw new Error(text);
   }
   return body;
+}
+
+async function logout() {
+  try {
+    await api("/api/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  } finally {
+    window.location.href = "/login";
+  }
 }
 
 function showMsg(kind, text) {
@@ -432,6 +451,11 @@ $("searchForm").addEventListener("submit", async e => {
     button.disabled = false;
   }
 });
+
+$("btnLogout").addEventListener("click", logout);
+api("/api/auth/me")
+  .then(me => { $("whoami").textContent = me.username; })
+  .catch(() => { $("whoami").textContent = ""; });
 
 load();
 </script>

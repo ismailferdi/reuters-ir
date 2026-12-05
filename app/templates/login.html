@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<link rel="icon" type="image/x-icon" href="/static/favicon.ico?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* VS Code "Dark Modern" palette */
+:root{
+  --editor:#1f1f1f; --chrome:#181818; --raised:#202020;
+  --border:#2b2b2b; --input:#313131; --input-border:#3c3c3c;
+  --hover:#2a2d2e; --selection:#04395e;
+  --text:#cccccc; --muted:#9d9d9d; --dim:#6e7681;
+  --accent:#0078d4; --accent-hover:#026ec1; --link:#4daafc;
+  --ok:#73c991; --err:#f14c4c;
+  --num:#b5cea8; --ident:#9cdcfe;
+  --ui:"Google Sans Code","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Google Sans Code","Cascadia Mono","SFMono-Regular",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--editor);color:var(--text);font:13px/1.45 var(--ui);
+  display:grid;grid-template-rows:35px 1fr 22px;min-height:100vh}
+:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+
+/* Scrollbars: match the dark workbench instead of the OS default */
+*{scrollbar-width:thin;scrollbar-color:#454545 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#454545;border:2px solid transparent;
+  background-clip:padding-box;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#565656;border:2px solid transparent;
+  background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* Title bar */
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:0 12px;
+  background:var(--chrome);border-bottom:1px solid var(--border);font-size:13px}
+.titlebar .name{color:var(--text)}
+.titlebar .name span{color:var(--muted)}
+
+/* Badges */
+.badge{font:12px var(--mono);padding:1px 8px;border:1px solid var(--input-border);
+  color:var(--muted);border-radius:2px}
+.badge.ok{color:var(--ok);border-color:rgba(115,201,145,.45)}
+.badge.err{color:var(--err);border-color:rgba(241,76,76,.5)}
+.badge:empty{display:none}
+
+/* Buttons */
+.btn{appearance:none;font:13px var(--ui);color:var(--text);background:var(--input);
+  border:1px solid var(--input-border);border-radius:2px;padding:4px 12px;cursor:pointer;
+  min-height:26px}
+.btn:hover:not(:disabled){background:#3c3c3c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;
+  padding:6px 12px;min-height:30px}
+.btn.primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+
+/* Messages */
+.msg{margin-top:10px;padding:6px 8px;border-left:2px solid var(--muted);
+  background:rgba(255,255,255,.03);font-size:12px;display:none}
+.msg.show{display:block}
+.msg.ok{border-left-color:var(--ok);color:var(--ok)}
+.msg.err{border-left-color:var(--err);color:var(--err)}
+
+/* Login panel */
+.editor{display:grid;place-items:center;min-width:0;min-height:0;padding:24px}
+.panel{width:min(360px,100%);background:var(--raised);border:1px solid var(--border);
+  border-radius:2px;padding:22px}
+.panel h1{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--text)}
+.panel .sub{margin:0 0 18px;color:var(--muted);font-size:12px}
+.field{display:block;margin-bottom:10px}
+.field>span{display:block;margin-bottom:4px;color:var(--muted);font-size:12px}
+input[type=text],input[type=password]{font:13px var(--ui);color:var(--text);
+  background:var(--input);border:1px solid var(--input-border);border-radius:2px;
+  padding:5px 6px;width:100%;min-height:26px}
+
+/* Status bar */
+.statusbar{display:flex;align-items:stretch;background:var(--chrome);border-top:1px solid var(--border);
+  font:12px var(--ui);color:var(--muted)}
+.statusbar .item{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.statusbar .item.accent{background:var(--accent);color:#fff}
+.statusbar .item.accent:empty{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="titlebar">
+  <div class="name"><span></span>Sign in</div>
+  <span class="badge">Authentication required</span>
+</header>
+
+<main class="editor">
+  <section class="panel">
+    <h1>Sign in</h1>
+    <p class="sub">Sign in to access administration or search.</p>
+
+    <form id="loginForm">
+      <label class="field">
+        <span>Username</span>
+        <input id="username" type="text" name="username" autocomplete="username" autofocus required>
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+      </label>
+
+      <button class="btn primary" id="btnLogin" type="submit">Sign in</button>
+    </form>
+
+    <div class="msg" id="loginMsg"></div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span class="item accent"></span>
+  <span class="item">Authentication</span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const form = $("loginForm");
+const button = $("btnLogin");
+
+function showMsg(kind, text) {
+  const el = $("loginMsg");
+  if (!text) {
+    el.className = "msg";
+    el.textContent = "";
+    return;
+  }
+  el.className = "msg show " + kind;
+  el.textContent = text;
+}
+
+function destination(role) {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
+  return role === "admin" ? "/" : "/search";
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (button.disabled) return;
+
+  const username = $("username").value;
+  const password = $("password").value;
+  if (!username || !password) {
+    showMsg("err", "Username and password are required.");
+    return;
+  }
+
+  button.disabled = true;
+  showMsg("", "");
+
+  try {
+    const r = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      let text = body.detail || r.statusText || "Error";
+      if (Array.isArray(text) && text.length && text[0].msg) text = text[0].msg;
+      throw new Error(text);
+    }
+    window.location.href = destination(body.role);
+  } catch (error) {
+    showMsg("err", error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

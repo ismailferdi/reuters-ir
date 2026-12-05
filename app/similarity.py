@@ -50,4 +50,4 @@ def boolean_scores(P: sparse.csr_matrix, q_ids: np.ndarray, mode: str) -> np.nda
         return out
     if mode == "and":
         return (matched == q_ids.size).astype(np.float64)
-    raise ValueError("Mode booléen invalide.")
+    raise ValueError("Invalid boolean mode.")

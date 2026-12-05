@@ -2,6 +2,7 @@
 .pytest_cache/
 __pycache__/
 data/config/search.json
+data/auth/users.json
 data/indexes/reuters_phase1_index.json
 !data/config/
 !data/indexes/

@@ -21,9 +21,9 @@ DEFAULT_TOP_K: Final = 10
 MAX_TOP_K: Final = 100
 
 NO_VOCAB_MESSAGE: Final = (
-    "Aucun terme de la requête n'appartient au vocabulaire."
+    "No query term belongs to the vocabulary."
 )
-NO_MATCH_MESSAGE: Final = "Aucun document ne correspond à la requête."
+NO_MATCH_MESSAGE: Final = "No documents match the query."
 
 
 class Searcher:
@@ -50,14 +50,14 @@ class Searcher:
         boolean_mode: str = "or",
     ) -> dict:
         if model not in MODELS:
-            raise ValueError("Modèle invalide.")
+            raise ValueError("Invalid model.")
         if function not in FUNCTIONS:
-            raise ValueError("Fonction de similarité invalide.")
+            raise ValueError("Invalid similarity function.")
         if boolean_mode not in BOOLEAN_MODES:
-            raise ValueError("Mode booléen invalide.")
+            raise ValueError("Invalid boolean mode.")
         if not isinstance(top_k, int) or isinstance(top_k, bool) or not 1 <= top_k <= MAX_TOP_K:
             raise ValueError(
-                f"Le nombre de résultats doit être compris entre 1 et {MAX_TOP_K}."
+                f"Number of results must be between 1 and {MAX_TOP_K}."
             )
 
         tokens = nlp.run_pipeline(query, self.steps)

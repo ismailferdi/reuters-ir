@@ -42,6 +42,9 @@ body{margin:0;background:var(--editor);color:var(--text);font:13px/1.45 var(--ui
   background:var(--chrome);border-bottom:1px solid var(--border);font-size:13px}
 .titlebar .name{color:var(--text)}
 .titlebar .name span{color:var(--muted)}
+.titlebar .right{display:flex;align-items:center;gap:10px;min-width:0}
+.titlebar .whoami{font:12px var(--mono);color:var(--muted);max-width:240px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
 
 /* Badges */
 .badge{font:12px var(--mono);padding:1px 8px;border:1px solid var(--input-border);
@@ -170,7 +173,11 @@ td.empty,tbody td.empty{text-align:left;color:var(--muted);font-family:var(--ui)
 
 <header class="titlebar">
   <div class="name"><span>Admin</span></div>
-  <span id="status" class="badge">No index</span>
+  <div class="right">
+    <span id="whoami" class="whoami"></span>
+    <button class="btn small" id="btnLogout" type="button">Sign out</button>
+    <span id="status" class="badge">No index</span>
+  </div>
 </header>
 
 <div class="workbench">
@@ -298,6 +305,18 @@ async function api(url, opts = {}) {
   return body;
 }
 
+async function logout() {
+  try {
+    await api("/api/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  } finally {
+    window.location.href = "/login";
+  }
+}
+
 function msg(id, kind, text) {
   const el = $(id);
   if (!text) { el.className = "msg"; el.textContent = ""; return; }
@@ -331,7 +350,11 @@ $("btnLoad").onclick = async () => {
   btn.disabled = true;
   msg("dataMsg", "", "");
   try {
-    const d = await api("/api/dataset/load", { method: "POST" });
+    const d = await api("/api/dataset/load", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
     $("dataStats").innerHTML = kvHtml([
       ["Files", fmt(d.files)],
       ["Documents", fmt(d.documents)],
@@ -389,7 +412,7 @@ function showProgress(job) {
     : job.total ? Math.round(100 * job.done / job.total) : 0;
   $("bar").style.width = pct + "%";
   $("stage").textContent = job.stage +
-    (job.status === "running" && job.stage.startsWith("Pipeline") && job.total
+    (job.status === "running" && job.stage.startsWith("NLP") && job.total
       ? ` — ${fmt(job.done)} / ${fmt(job.total)} documents` : "");
 }
 
@@ -578,6 +601,10 @@ $("pageSize").onchange = () => { view.offset = 0; loadPage(); };
 
 buildSelect();
 renderSteps();
+$("btnLogout").addEventListener("click", logout);
+api("/api/auth/me")
+  .then(me => { $("whoami").textContent = `${me.username} · ${me.role}`; })
+  .catch(() => { $("whoami").textContent = ""; });
 refresh().catch(e => msg("genMsg", "err", e.message));
 </script>
 </body>

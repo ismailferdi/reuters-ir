@@ -1,0 +1,33 @@
+{
+ "generated": "2026-12-05T21:43:55.454Z",
+ "base": "http://127.0.0.1:8013",
+ "results": {
+  "login-1440": [],
+  "register-1440": [],
+  "search-guest-1440": [],
+  "search-user-1440": [],
+  "profile-1440": [],
+  "saved-1440": [],
+  "admin-1440": [],
+  "admin-settings-1440": [],
+  "evaluation-1440": [],
+  "login-768": [],
+  "register-768": [],
+  "search-guest-768": [],
+  "search-user-768": [],
+  "profile-768": [],
+  "saved-768": [],
+  "admin-768": [],
+  "admin-settings-768": [],
+  "evaluation-768": [],
+  "login-360": [],
+  "register-360": [],
+  "search-guest-360": [],
+  "search-user-360": [],
+  "profile-360": [],
+  "saved-360": [],
+  "admin-360": [],
+  "admin-settings-360": [],
+  "evaluation-360": []
+ }
+}

@@ -5,8 +5,8 @@ collection. It includes corpus administration, four weighting models, seven
 matching functions, guest and authenticated search, saved searches/downloads,
 and a reproducible TREC evaluation.
 
-Built with FastAPI and plain HTML/CSS/JavaScript. The retrieval pipeline is
-implemented from scratch in pure Python: tokenization, normalization,
+Built with FastAPI and a React 19 + Vite + Astryx frontend. The retrieval
+pipeline is implemented from scratch in pure Python: tokenization, normalization,
 stopwords, Porter stemming, weighting, postings, matching, ranking and every
 evaluation measure. NLTK, NumPy and SciPy are not used by the application.
 
@@ -18,6 +18,7 @@ checked into `data/reuters/source`.
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
+cd frontend && npm install && npx playwright install chromium && npm run build && cd ..
 
 # Required: at least 32 characters.
 export REUTERS_IR_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
@@ -52,7 +53,8 @@ Open:
 | http://127.0.0.1:8000/login | Anyone | Sign in / registration |
 | http://127.0.0.1:8000/register | Anyone | Create a standard user |
 | http://127.0.0.1:8000/search | Guest or user | Search the index |
-| http://127.0.0.1:8000/ | Admin | Corpus, index, tables, settings, evaluation |
+| http://127.0.0.1:8000/ | Admin | Corpus, index, tables, settings |
+| http://127.0.0.1:8000/evaluation | Admin | Evaluation summary, figures, Q-nom comparison, exports |
 | http://127.0.0.1:8000/profile | Authenticated | History, downloads, profile |
 | http://127.0.0.1:8000/saved | Authenticated | Saved searches |
 | http://127.0.0.1:8000/health | Anyone | Health check |
@@ -89,11 +91,10 @@ At `/`:
    working corpus (10 classes; first 110 NEWIDs per class, union preserved).
 2. **Generate indexes** builds BoW/F/TF/TF-IDF × the three representations.
 3. **Index tables** pages through all 12 tables.
-4. **Paramètres de recherche** edits `data/config/search_settings.json`:
-   index, model, matching function, maximum distinct query terms,
-   `refuse`/`truncate`, and K.
-5. **Evaluation dashboard** displays the generated figures/tables and their
-   download links.
+4. **Settings** edits `data/config/search_settings.json`: index, model,
+   matching function, maximum distinct query terms, `refuse`/`truncate`, and K.
+5. **Evaluation** (admin top navigation) displays the generated figures, summary,
+   Q-nom/Q-desc comparison, trec_eval agreement and export links.
 
 User management is CLI-only:
 
@@ -176,12 +177,17 @@ nDCG@10 with `trec_eval`.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q
+TREC_EVAL=/path/to/trec_eval .venv/bin/python -m pytest -q
+cd frontend && npm run build && npx playwright test
 ```
 
-Current baseline: **43 passed**. The suite covers the specified mini-corpus
-values, all matching functions, storage, TD3 measures, `trec_eval` agreement,
-registration, guest search, account endpoints, settings and pages.
+Current backend baseline: **43 passed**. The suite covers the specified
+mini-corpus values, all matching functions, storage, TD3 measures, `trec_eval`
+agreement, registration, guest search, account endpoints, settings and pages.
+The Playwright suite covers guest search, registration/login, free relevance,
+save/download/reopen, the 360 px drawer, and the admin workbench/settings/
+evaluation; set
+`E2E_ADMIN_USERNAME`/`E2E_ADMIN_PASSWORD` for the optional admin check.
 
 ## Environment variables
 
@@ -203,8 +209,9 @@ registration, guest search, account endpoints, settings and pages.
   index intentionally rewrites tracked files.
 - `data/auth/users.json` and `data/users/<name>.json` are gitignored.
 - Reports are static; rerun the evaluation CLI after an intentional index change.
-- Browser UI assets are plain files read by FastAPI; there is no Jinja, bundler,
-  or frontend build step.
+- The React shell is built with Vite; FastAPI serves `frontend/dist`. Rebuild it
+  after UI changes. There is no Jinja/template fallback. The CSP is strict for
+  scripts and allows inline styles for Astryx/StyleX.
 
 ## More documentation
 

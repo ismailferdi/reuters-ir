@@ -1,0 +1,184 @@
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* App-level glue only. Palette and component styling live in the Astryx theme. */
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+:root {
+  --app-touch-target: 2.75rem;
+  --app-settings-width: 55rem;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header-text,
+.app-header-user {
+  color: var(--color-header-text);
+}
+
+.app-header-status {
+  color: var(--color-header-muted);
+  white-space: nowrap;
+}
+
+.result-row {
+  border-block-end: var(--border-width) solid var(--color-border);
+  border-radius: 0;
+}
+
+.result-row:last-child {
+  border-block-end: 0;
+}
+
+.result-row-relevant {
+  background: var(--color-relevance);
+  color: var(--color-relevance-text);
+}
+
+.result-snippet {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-supporting-size);
+  line-height: var(--text-supporting-leading);
+  overflow-wrap: anywhere;
+}
+
+.result-row-relevant .result-snippet {
+  color: var(--color-relevance-text);
+}
+
+.result-snippet mark {
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  padding-inline: var(--spacing-1);
+}
+
+.evaluation-figure-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.page-intro {
+  max-width: 72ch;
+}
+
+.table-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+}
+
+.metric-label {
+  color: var(--color-text-secondary);
+}
+
+
+.settings-form {
+  max-width: var(--app-settings-width);
+}
+
+.app-mobile-status {
+  display: none;
+}
+
+@media (max-width: 37.5rem) {
+  .app-header-status,
+  .app-header-user {
+    display: none;
+  }
+
+  .app-mobile-status {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    padding-block: var(--spacing-1) var(--spacing-2);
+  }
+}
+
+@media (max-width: 56.25rem) {
+  :root {
+    --size-element-sm: var(--app-touch-target);
+    --size-element-md: var(--app-touch-target);
+    --size-element-lg: var(--app-touch-target);
+  }
+
+  .app-header-brand,
+  .app-header-nav-item {
+    min-height: var(--app-touch-target);
+  }
+}
+
+.collapsible-trigger {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 56.25rem) {
+  .collapsible-trigger {
+    min-height: var(--app-touch-target);
+  }
+}
+
+.app-header-menu-toggle {
+  color: var(--color-header-text);
+}
+
+.app-header-menu-toggle:focus-visible {
+  outline-color: var(--color-header-text);
+}
+
+.app-header-menu-toggle:focus-visible,
+.app-header-brand:focus-visible,
+.app-header-nav-item:not([data-mode="drawer"]):focus-visible {
+  outline-color: var(--color-header-text);
+}
+
+.app-header-nav-item[data-mode="drawer"]:focus-visible {
+  outline-color: var(--focus-outline-color);
+}
+
+.app-header-nav-item[data-selected="selected"]:focus-visible {
+  outline-color: var(--color-text-primary);
+}
+
+.result-relevance {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 56.25rem) {
+  .result-relevance {
+    min-height: var(--app-touch-target);
+  }
+}

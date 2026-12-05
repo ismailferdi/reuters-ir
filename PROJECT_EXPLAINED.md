@@ -1,9 +1,8 @@
 # Reuters IR — Feature-by-Feature Code Walkthrough
 
-**Implementation revision:** `acf82140fa1e05b38525e3d00e476ed7240d8520`
-(`feat: complete Phase 1 and 2 IR system`). This document was committed after
-that source revision; it describes the checked-in version-3 index and the
-Phase-1/Phase-2 code at that revision.
+**Implementation state:** current working tree. This document describes the
+completed version-3 index, the pure-Python Phase-1/Phase-2 retrieval code, the
+React/Astryx UI served by FastAPI, and the reproducible evaluation artifacts.
 
 This document explains the completed Reuters IR project: the administrator
 module, the user search module, the authentication/account features, and the
@@ -44,8 +43,8 @@ long-form explanation. The experiment log and per-query analysis are in
 ## 1. What the project is
 
 Reuters IR is a self-contained information-retrieval system for the
-Reuters-21578 news collection. It is implemented with FastAPI, plain HTML/CSS/
-JavaScript, and the Python standard library. The retrieval pipeline is written
+Reuters-21578 news collection. It is implemented with FastAPI, a React 19 +
+Vite + Astryx frontend, and the Python standard library. The retrieval pipeline is written
 from scratch: tokenization, normalization, stopword filtering, Porter stemming,
 document weighting, postings construction/traversal, seven matching functions,
 ranking, every evaluation measure, and interpolation. NLTK, NumPy, and SciPy
@@ -58,7 +57,8 @@ draw report figures.
 |---|---|---|---|
 | Login | `/login` | Anyone | Sign in |
 | Registration | `/register` | Anyone | Create a standard `user` |
-| Admin | `/` | `admin` role | Load corpus, generate index, inspect 12 tables, edit search settings, view evaluation |
+| Admin | `/` | `admin` role | Load corpus, generate index, inspect 12 tables, edit shared search settings |
+| Evaluation | `/evaluation` | `admin` role | Summary tables, four figures, Q-nom/Q-desc comparison, trec_eval agreement, exports |
 | Search | `/search` | **Guest or authenticated** | Query the configured model/function, see top K, snippets and classes |
 | Saved searches | `/saved` | Authenticated | Reopen a saved search without recomputation, delete it |
 | Profile | `/profile` | Authenticated | History, downloads, term weights, relevant docs, class interest |
@@ -67,7 +67,8 @@ draw report figures.
 
 A guest has no account and sees the top K results. An authenticated user adds
 relevance marking, saved searches, CSV/JSON downloads, history and profile. An
-admin has all of that plus the administration page and APIs.
+admin has all of that plus the `/` workbench, index/job/table/settings APIs, and
+the admin-only `/evaluation` dashboard.
 
 ### The four models and twelve tables
 
@@ -108,10 +109,12 @@ library is involved.
 | Measures, TREC runs, figures | `app/evaluation.py` | `evaluate_ranking()`, `run_evaluation()` |
 | Index CLI | `app/build_index.py` | `python -m app.build_index` |
 | API, middleware, pages, background jobs | `app/main.py` | `app.main:app` |
-| Admin/settings/evaluation UI | `app/templates/admin.html` | `/` |
-| Search UI | `app/templates/client.html` | `/search` |
-| Profile and saved-search UI | `app/templates/account.html` | `/profile`, `/saved` |
-| Login/registration UI | `app/templates/login.html` | `/login`, `/register` |
+| Admin/settings UI | `frontend/src/pages/AdminPage.tsx` | `/` |
+| Evaluation UI | `frontend/src/pages/EvaluationPage.tsx` | `/evaluation` |
+| Search UI | `frontend/src/pages/SearchPage.tsx` | `/search` |
+| Profile and saved-search UI | `frontend/src/pages/AccountPage.tsx` | `/profile`, `/saved` |
+| Login/registration UI | `frontend/src/pages/AuthPage.tsx` | `/login`, `/register` |
+| Shell, navigation, API client | `frontend/src/components/Shell.tsx`, `frontend/src/lib/api.ts` | all SPA routes |
 
 ### Technology stack
 
@@ -125,8 +128,9 @@ library is involved.
 | Index persistence | `json` (standard library) |
 | Reports | Matplotlib (Agg backend) |
 | Verification | external `trec_eval` binary (optional `pytrec_eval` fallback) |
-| Frontend | Plain HTML + inline CSS + inline JavaScript; no Jinja/build step |
-| Tests | pytest + FastAPI `TestClient` |
+| Frontend | React 19 + Vite + Astryx Core 0.7.19 + self-hosted Figtree |
+| Frontend styling | Astryx theme + tokens; source `frontend/src/themes/soft-lavender/softLavenderTheme.ts` |
+| Tests | pytest + FastAPI `TestClient`, Playwright critical paths, axe-core |
 
 ### High-level data flow
 
@@ -169,16 +173,13 @@ scope:
 
 | Gap | Reason / effect |
 |---|---|
-| Optional fuzzy Boolean, p-norm, or LSI model is not implemented. | The brief marks these as a bonus and requires the seven listed functions first; none of the mandatory acceptance criteria depends on a bonus. |
 | The evaluation dashboard displays the last generated reports; it cannot launch the experiment from the browser. | Running 26 TREC runs, plotting, and the agreement check is a reproducible CLI operation (`python -m app.evaluation`). Keeping it out of the request thread avoids a long blocking request and keeps report generation deterministic. |
 | Reports are not automatically invalidated when a new index is generated. | The index and the report set are separate reproducible artifacts. Re-run the evaluation CLI after an intentional index change; the dashboard then serves the new files. |
 | Admin index generation is an in-process background job, not a durable queue. | The project specifies one Uvicorn worker; a durable queue/broker is outside the scope and would add operational complexity. A restart loses the job and requires regeneration. |
 | Per-user history/saved searches use one JSON file per user, capped at 500 entries and scanned linearly. | The expected course workload is small, the store is dependency-free, and the required `history`/`profile` structure maps directly to JSON. A database would be the next step for multi-instance deployment. |
-| The `trec_eval` agreement check needs an external C binary. | `pytrec_eval` did not build on Python 3.14 in this environment. `trec_eval` is the reference implementation; the CSV explicitly records when no reference tool is installed. |
+| The `trec_eval` agreement check needs an external C binary. | `pytrec_eval` did not build on Python 3.14 in this environment. `trec_eval` is the reference implementation; the CSV explicitly records when no reference tool is installed. The checked-in run used trec_eval 10.0-rc4 and differences are below 1e-4. |
 | CSRF protection relies on `SameSite=Strict`, JSON-only POST/PUT bodies, and the same-origin policy; there is no separate CSRF token. | The session cookie is `HttpOnly`, `Secure` by default, and `SameSite=Strict`, which blocks cross-site cookie submission for this app. A token ceremony would be additional defence-in-depth, not a Phase-2 requirement. |
-| There is no full-collection indexing switch. | The brief requires the working corpus and permits the full-collection option only if it does not complicate the code; omitting it keeps corpus selection and qrels unambiguous. |
 | Password reset/email verification and account self-service are absent. | Accounts are created through registration or the CLI; no email infrastructure is part of the project. |
-| The Q-nom form of `acq` produces an empty recognised query because `acq` is not a word in the news text; `money-fx` becomes `monei` + an unknown `fx`. | This is a corpus/query-formulation finding required by the report, not a search defect. Q-desc exists to address it. |
 
 ---
 
@@ -187,22 +188,30 @@ scope:
 ### 2.1 Prerequisites
 
 - Python 3.10+ (the checked-in `.venv` uses 3.14).
+- Node.js/npm for the React frontend and Playwright.
 - The 22 Reuters SGM files in `data/reuters/source` (tracked).
 - A generated version-3 index in `data/indexes/default` (tracked, 1,023 docs).
 - `matplotlib` for report generation only.
 - Optional: `trec_eval` C binary for the agreement check.
 
-No NLTK data, NumPy, SciPy, or WordNet is required.
+No NLTK data, NumPy, SciPy, or WordNet is required. The SPA must be built with
+`cd frontend && npm install && npm run build` before FastAPI can serve the UI.
 
 ### 2.2 Fresh setup
 
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
+cd frontend
+npm install
+npm run build
+cd ..
 ```
 
 `requirements.txt` contains FastAPI, Uvicorn, Pydantic, python-multipart, and
-Matplotlib. `requirements-dev.txt` adds pytest and httpx.
+Matplotlib. `requirements-dev.txt` adds pytest and httpx. The frontend install
+also supplies Playwright and axe-core; run `npx playwright install chromium` once
+if the browser binary is absent.
 
 ### 2.3 Required environment variables
 
@@ -264,8 +273,8 @@ Use exactly one worker. Runtime state (`STATE`) lives in the process.
 
 ### 2.7 Search settings
 
-The admin "Paramètres de recherche" tab writes
-`data/config/search_settings.json`. Search reads it on every request:
+The admin **Settings** tab writes `data/config/search_settings.json`. Search reads
+it on every request:
 
 ```json
 {
@@ -292,7 +301,9 @@ The admin "Paramètres de recherche" tab writes
 TREC_EVAL=/path/to/trec_eval .venv/bin/python -m app.evaluation
 ```
 
-The suite's baseline in this revision is **43 passed**. The evaluation writes
+The backend suite's baseline is **43 passed** with `TREC_EVAL` set (otherwise
+one agreement test skips). The Playwright suite adds four critical-path tests.
+The evaluation writes
 `reports/runs/*.trec`, the four figures, `summary.csv`/`.md`,
 `qnom_vs_qdesc.csv`/`.md`, `evaluation_results.json`, and
 `trec_eval_agreement.csv`.
@@ -331,12 +342,20 @@ export TREC_EVAL=/tmp/trec_eval-src/trec_eval
 │   ├── userdata.py               Per-user history, saved searches, profile
 │   ├── evaluation.py             Measures, TREC runs, figures, agreement
 │   ├── build_index.py            Reproducible index-generation CLI
-│   ├── static/favicon.ico
-│   └── templates/
-│       ├── admin.html            Admin workbench + settings/evaluation tabs
-│       ├── client.html           Guest/authenticated search workbench
-│       ├── account.html          Profile and "Mes recherches"
-│       └── login.html            Login + registration
+│   └── static/favicon.ico
+├── frontend/
+│   ├── src/components/Shell.tsx  AppShell, TopNav, mobile drawer/status
+│   ├── src/pages/                Auth, Search, Account, Admin, Evaluation
+│   ├── src/lib/api.ts            SPA API types and session bootstrapping
+│   ├── src/styles.css            App glue/touch tokens (no palette hex)
+│   ├── src/themes/               Soft Lavender Astryx theme source + built output
+│   ├── src/assets/fonts/         Self-hosted Figtree variable font + OFL
+│   ├── e2e/critical.spec.ts      Playwright critical paths
+│   ├── playwright.config.ts
+│   └── dist/                     Built shell served by FastAPI (not source)
+├── docs/
+│   ├── DESIGN_SYSTEM.md          Astryx/palette/accessibility handoff
+│   └── design/{before,after}/    Screenshots + axe-after.json
 ├── data/
 │   ├── auth/users.json           Local users (gitignored)
 │   ├── config/search_settings.json
@@ -745,7 +764,7 @@ from configured trusted proxies.
 - **User**: everything guest can do, plus relevance, saved searches, downloads,
   history/profile.
 - **Admin**: everything a user can do, plus `/`, index/dataset/jobs/tables,
-  settings and evaluation summary.
+  settings, and the `/evaluation` dashboard with its admin-only overview API.
 
 The role is re-read from the store on each request, so promotion/demotion takes
 effect immediately. Registration creates role `user`.
@@ -866,7 +885,8 @@ mutable.
 | GET | `/api/tables/{model}/{rep}` | flattened posting page |
 | GET | `/api/grid/{model}/{rep}` | 25×12-style matrix page |
 | GET/PUT | `/api/settings/search` | read/validate/save search config |
-| GET | `/api/evaluation/summary` | compact generated report + figures/export links |
+| GET | `/api/evaluation/summary` | admin report payload |
+| GET | `/api/evaluation/overview` | admin report payload used by the dashboard |
 
 `PUT /api/settings/search` requires an existing named index, saves the settings
 atomically, and immediately loads that index into `STATE`. The admin generation
@@ -874,9 +894,11 @@ job tokenizes in the background, reports progress, builds all 12 tables, saves
 and reloads. The stage string starts with `NLP` so the admin progress loop
 shows `done / total`.
 
-`GET /api/evaluation/summary` reads `reports/evaluation_results.json`,
-`trec_eval_agreement.csv`, and returns rows, figure URLs (served by the
-`/reports` StaticFiles mount) and export links. It does not run experiments.
+`GET /api/evaluation/overview` (admin only) and the compatibility endpoint
+`GET /api/evaluation/summary` read `reports/evaluation_results.json`,
+`trec_eval_agreement.csv`, and `qnom_vs_qdesc.csv`, and return rows, figure URLs
+(served by the `/reports` StaticFiles mount), the Q-nom/Q-desc comparison and
+export links. They do not run experiments.
 
 ### 11.5 Other public reads
 
@@ -888,53 +910,65 @@ settings, class counts and jobs. `GET /api/auth/me` requires a session.
 
 ## 12. Feature 9 — Admin UI
 
-`app/templates/admin.html` is plain HTML/CSS/JS, read verbatim.
+The admin UI is `frontend/src/pages/AdminPage.tsx`, rendered through the shared
+React shell (`frontend/src/components/Shell.tsx`). FastAPI still guards `/`
+with `require_page_admin`; the SPA cannot grant access on its own. The old
+standalone HTML templates were removed.
 
 ### 12.1 Layout
 
-- Sidebar: corpus load, fixed preprocessing steps (read-only), generate button,
-  progress bar, index stats.
-- Main tab bar: **Index tables** and **Paramètres de recherche**.
-- Index tables view: table selector (12 combinations), grid pager, inverted-list
-  pager, legend/messages.
-- Settings view: shared settings form + evaluation dashboard.
+The page is one left-aligned workbench: dark global header, a horizontal
+`Stepper` (vertical at ≤700 px), a two-tab `TabList`, and one content column.
+There is no sidebar and no second sticky seam. The stepper marks Corpus,
+Preprocessing, Index, Inspect and Settings; at 360 px it switches to the
+vertical orientation so every step remains visible. The workbench tabs use the
+WAI-ARIA tabs pattern (`role="tab"`/`tablist`, `aria-selected`, linked panels,
+roving Arrow/Home/End focus; Enter/Space activates).
 
 ### 12.2 Corpus and generation
 
-"Load corpus" calls `/api/dataset/load` and displays SGM files, full-collection
-size, working-corpus size, topic-document count, empty texts and class counts.
-The corpus load also writes `classes.json` and `qrels.txt`.
+- **Corpus** calls `/api/dataset/load`, then shows full-collection size, SGM
+  count, empty-text count and the ten selected classes with counts. The global
+  header shows the working index and document count once; the section itself
+  omits a duplicate “working corpus” count.
+- **Preprocessing** lists the fixed sequence: tag cleaning, normalization,
+  stopword removal, Porter stemming.
+- **Index** posts `/api/index/generate`, polls `/api/jobs/{id}`, and shows a
+  ProgressBar and live stage only while a job is queued/running. A successful
+  job shows a success Banner and refreshes `/api/state`, tables and settings.
+  The Generate button is disabled until corpus state is available; a secondary
+  Refresh action updates index metadata.
+- **Inspect** loads `/api/tables`, a row/column-paged `/api/grid` matrix, and
+  the paged `/api/tables/{model}/inverted` list. The table is a dense Astryx
+  `Table`; its scroll region is focusable, labelled and keyboard-scrollable.
+  De-emphasized zeros use secondary text (6.79:1), not the disabled token.
 
-"Generate indexes" sends `{index_name}` (the selected saved index), polls the
-job, shows stages `NLP pipeline`, `Building the 4 models × 3 representations`,
-`Saving to disk`, then refreshes tables and settings/index options. The fixed
-steps are displayed, not editable: tag cleaning, normalization, stopword
-removal, Porter stemming.
+### 12.3 Search settings
 
-The table selector labels the exact models (`BoW`, `F`, `TF`, `TF-IDF`) and
-representations. Cell values come from `/api/grid`; the inverted view pages
-`[term, docid, weight]` rows from `/api/tables`.
+The Settings tab loads `/api/settings/search` and edits the saved index,
+weighting model, matching function, maximum distinct query terms, exceed policy
+(`truncate`/`refuse`) and K. Save PUTs the shared configuration and reports
+success/failure inline. The form is constrained to 880 px so controls do not
+stretch across the whole workbench. The UI never writes the index itself; it
+only changes the search configuration after validating that the index exists.
 
-### 12.3 Settings and evaluation
+### 12.4 Evaluation dashboard
 
-`loadSettings()` fills the index dropdown from `/api/settings/search` with
-`name — document_count`, plus the five parameters. `saveSettings()` PUTs the
-form and displays "Search settings saved". If no index exists, the dropdown
-shows `default — no index built yet`; saving an index requires it to exist.
+Evaluation is a separate admin page at `/evaluation`, linked from the admin
+top navigation. It loads `/api/evaluation/overview` (admin-only) and renders:
 
-`loadEvaluation()` renders four figure images (PNG paths under `/reports`), a
-summary table (`MAP`, `P@10`, `R@20`, `F@20`, R-precision, MRR, nDCG@10; boolean
-rows display N/A for rank-only measures), the trec_eval agreement table, and
-download links for `summary.csv`, `summary.md`, `qnom_vs_qdesc.csv` and
-`evaluation_results.json`.
+- the four Matplotlib figures, with captions and alt text;
+- the 26-row summary table (configuration × form × MAP/P@10/R@20/F@20/
+  R-precision/MRR/nDCG@10; Boolean MAP-style measures show N/A);
+- an explicit Q-nom vs Q-desc table with deltas;
+- the trec_eval agreement table, with four-decimal references and compact
+  scientific differences; and
+- export links for `summary.csv`, `summary.md`, `qnom_vs_qdesc.csv` and
+  `evaluation_results.json`.
 
-### 12.4 JavaScript helpers
-
-`api()` throws the server `detail`; `msg()`/`setStatus()` manage messages;
-`kvHtml()` builds stat lists; `renderSteps()` emits the fixed four steps;
-`showProgress()` computes job percentage; `buildSelect()` creates the 12 table
-options; `showInfo()` updates table metadata; `loadGrid()`/`loadList()` render
-pages; `showPanel()` switches tabs; `metric()` formats numbers or `N/A`.
+The dashboard reads the last generated reports; it does not launch a long
+experiment from a request thread. `python -m app.evaluation` is the reproducible
+generator. `reports/REPORT_NOTES.md` contains the result discussion.
 
 ---
 
@@ -942,72 +976,63 @@ pages; `showPanel()` switches tabs; `metric()` formats numbers or `N/A`.
 
 ### 13.1 Search page
 
-`GET /search` is public. `client.html` loads `/api/search/options`, shows the
-shared model/matching/K/index parameters, populates the 10-class test-query
-dropdown, and sets the session badge (`Guest` or username/role).
+`SearchPage.tsx` is the default page for users and the only search page for
+guests. It loads `/api/search/options`, displays the effective model, matching
+function, K and query limit, and uses the same shared configuration as the API.
+The query is sent to `/api/search`; the server enforces preprocessing, unknown-
+term reporting, the query-size policy and the K limit.
 
-The query form posts `{query, test_class}`. The test-query dropdown selects a
-class and prefills its Q-nom; the description is displayed below. The backend
-still treats the selected class as the test query for relevance.
+For authenticated users the test-query `Selector` lists the ten classes with
+their descriptions; selecting one prefills its class name and the response
+carries `test_class`, relevance and P@K. Guests do not see the selector or
+relevance controls. Results are flat full-width rows with rank, NEWID, title,
+score, classes, highlighted snippet and a relevance control. Test-query rows are
+green (`#D4EDDA`) when relevant and show P@K. Free-query rows use a labelled
+checkbox; checking it PUTs the relevance set and immediately colours the row.
 
-Results table columns: rank, NEWID, title, score, classes, snippet, relevant.
-Snippets use `snippet_html` (server-escaped with `<mark>`). The toolbar shows
-`shown · matched`, milliseconds, P@K for test queries, and truncation. Notices
-list ignored unknown terms and dropped terms.
+Authenticated results also show Save search, Download CSV and Download JSON.
+Downloads call the history endpoint, which records the format/file/date in the
+entry. “Reopen” navigates to `/search?history=<id>`; the page fetches the stored
+history and renders it without calling `/api/search`. Guests see no save,
+download or relevance controls. Errors and notices (unknown terms, truncation,
+size refusal) use Astryx Banners.
 
-#### Relevance colouring
+### 13.2 Account pages
 
-Relevant result rows use the requested light green background `#D4EDDA` (with
-dark text) through `tbody tr.relevant`. For test queries the backend sets
-`relevant` from `classes.json`; P@K is displayed. For free queries the
-authenticated user ticks checkboxes; each change PUTs the full set of relevant
-NEWIDs to the history entry, updates the row class and P@K, and persists.
+`AccountPage.tsx` serves both `/profile` and `/saved`.
 
-#### Save, downloads, reopen
+- Profile: a compact metadata summary (history count, saved count, relevant
+  count), top 30 term weights, class-interest ProgressBars, relevant NEWIDs and
+  the full history. Each history entry shows the raw query, date, parameters,
+  saved state, P@K when available, actions (Reopen/Save/CSV/JSON/Delete), the
+  download log, and a collapsible stored-results table.
+- Saved searches: only `saved=true` entries, reopened from their stored results.
+- Delete uses an Astryx `AlertDialog`; the history entry and its download log
+  disappear after the DELETE request.
+- Relevance marks and downloads persist in `data/users/<name>.json`.
 
-Authenticated searches receive `history_id`. "Save search" POSTs the save route.
-CSV/JSON links point to the download route. Guests see no actions and are told
-to sign in.
-
-The page also accepts `/search?history=<id>`. It fetches `/api/history/{id}` and
-renders the stored results **without calling `/api/search`**; the account
-"Reopen" links use this path. This is the required no-recomputation reopen.
-
-### 13.2 Account page
-
-`account.html` serves both `/profile` and `/saved`; the path determines the tab
-and entry filter.
-
-- Profile panel: user, number of history entries, saved count, relevant-document
-  count, top 30 term weights, class-interest bars, relevant NEWID chips.
-- Entry list: query/date/params/saved/P@K, actions Reopen, Save (if unsaved),
-  CSV, JSON, Delete; an expandable table of stored results and a download log.
-- "Mes recherches" (`/saved`) lists only `saved=true` entries.
-- Delete uses `DELETE /api/history/{id}` after confirmation.
-- The page logs downloads through the same endpoint; the download is recorded
-  in the entry even though the page is not automatically refreshed.
-
-All user text is HTML-escaped (`esc()`). Stored snippet HTML is generated by the
-server from escaped text and is the only untrusted-looking HTML inserted.
+At 360 px the profile and entries use the same vertical flow with 44 px action
+targets; no page-level horizontal scroll is produced.
 
 ---
 
 ## 14. Feature 11 — Login and registration UI
 
-`login.html` serves `/login` and `/register`; the path selects the initial mode.
+`AuthPage.tsx` handles `/login` and `/register`. The auth page is the only
+intentionally centred surface: an Astryx Card in a single column. Its TabList is
+navigational (`Sign in`/`Create account` are links), so it does not pretend to
+be an ARIA tab widget; the path selects the form.
 
-- Tabs switch between Sign in and Create account (History API updates the URL).
-- Login posts `/api/auth/login`; registration posts `/api/auth/register`.
-- Registration validates username `[A-Za-z0-9._-]{3,32}`, password length ≥ 12,
-  and matching confirmation before submitting.
-- Successful login/registration redirects to `/` for admin or `/search` for a
-  user. The `next` parameter is accepted only if it starts with `/` and not
-  `//`, preventing an open redirect.
-- Guest searches are linked from the page.
-
-The server-side registration route creates role `user`, applies the same rate
-limit buckets, sets a session cookie on success, and returns 201. Duplicate
-usernames/invalid values return 400; Pydantic input violations return 422.
+- Login posts `/api/auth/login`; registration posts `/api/auth/register` with
+  username, password and confirmation.
+- Registration enforces the server's username/password rules and shows inline
+  errors; successful login/registration redirects to `/` for admins or
+  `/search` for users.
+- Passwords are scrypt-hashed server-side; the browser only sends them over the
+  same-origin JSON API. The cookie is HttpOnly, Secure by default,
+  SameSite=Strict; the auth page includes a guest-search link.
+- The auth screen has the same dark TopNav and CSP-strict assets as the rest of
+  the shell. It has an explicit `<noscript>` page-level fallback from FastAPI.
 
 ---
 
@@ -1020,7 +1045,7 @@ REUTERS_IR_SECRET=0123456789abcdef0123456789abcdef \
 TREC_EVAL=/tmp/trec_eval .venv/bin/python -m pytest -q
 ```
 
-Current result: **43 passed**.
+Current backend result: **43 passed** with `TREC_EVAL` set. The frontend uses `npm run build` (TypeScript check + Vite) and `npx playwright test` (4 tests; the admin test requires credentials).
 
 ### `tests/conftest.py`
 
@@ -1078,13 +1103,18 @@ and not extended.
   saved list, reopen, profile, CSV/JSON downloads both logged, delete.
 - Test-query relevance and P@K; unknown test class 400.
 - Admin settings and `refuse` 400 / `truncate` with dropped terms; user 403.
-- Pages render; admin page includes "Paramètres de recherche"; evaluation
-  summary endpoint returns a payload.
+- Pages render; the admin shell/fallback includes the legacy
+  “Paramètres de recherche” marker; evaluation summary/overview endpoints return
+  a payload for admins (overview is admin-only).
 
-The suite does not start Uvicorn; it exercises the app and SQLite-free JSON
-stores through `TestClient`. The full UI was additionally exercised manually in
-a browser (login, admin table, settings save, test-query search, green rows,
-profile), but those visual checks are not automated.
+The backend suite does not start Uvicorn; it exercises the app and the JSON
+stores through `TestClient`. The React/Astryx UI is covered separately by
+`frontend/e2e/critical.spec.ts`: guest search, registration + login, free
+relevance marking, save/download/reopen, the 360 px mobile drawer, and the admin
+workbench, settings, and evaluation (when `E2E_ADMIN_USERNAME`/`E2E_ADMIN_PASSWORD` are set).
+`npm run build` runs `tsc --noEmit` and Vite. axe-core is run against all page/
+viewport combinations; `docs/design/axe-after.json` records zero WCAG 2.0/2.1
+A/AA violations.
 
 ---
 
@@ -1205,10 +1235,12 @@ Expected: `1023 6927 3` and the three representations.
 2. Sign in as admin at `/login`.
 3. `/` → "Load corpus" reports 1,023 working documents and class counts.
 4. "Generate indexes" (or use the CLI) creates `default`.
-5. Open "Index tables", choose any of the 12 tables, page grids/inverted lists.
-6. Open "Paramètres de recherche", choose index/model/function/max terms/policy/K,
+5. Open the **Index** tab, choose any of the 12 tables, and page grids/inverted
+   lists. The table scrolls inside its labelled region.
+6. Open the **Settings** tab, choose index/model/function/max terms/policy/K,
    save. The search page immediately uses the new settings.
-7. Evaluation dashboard displays the last reports and export links.
+7. Open **Evaluation** in the admin navigation for the summary, Q-nom/Q-desc
+   comparison, figures, agreement table and export links.
 
 ### 17.3 Registration and login
 
@@ -1226,11 +1258,11 @@ Expected: `1023 6927 3` and the three representations.
    class (Q-nom). Relevant rows are green and P@K appears.
 3. Free query relevance: tick results; each change is persisted to the current
    history entry.
-4. "Save search" marks the entry saved. "Mes recherches" lists it.
+4. "Save search" marks the entry saved. "Saved searches" lists it.
 5. "Reopen" loads `/search?history=<id>` and renders stored results without a
    search request.
 6. CSV/JSON downloads log `{date, format, file}` in the entry.
-7. "Mon profil" shows history, downloads, term weights, relevant docs and class
+7. "Profile" shows history, downloads, term weights, relevant docs and class
    interest.
 
 ### 17.5 Evaluation workflow
@@ -1311,7 +1343,7 @@ because titles/snippets are in the index.
 | Proxy spoofing | XFF trusted only from configured networks |
 | Large bodies | 8 KiB middleware limit |
 | MIME confusion | JSON-only POST/PUT |
-| XSS | `esc()` for text; escaped snippet builder |
+| XSS | React escaping for text; server-generated snippet HTML is built from escaped text; strict CSP |
 | Clickjacking | X-Frame-Options DENY + CSP |
 | Open redirect | `next` must be single-leading-slash local path |
 | Path traversal | index/username regex; fixed history paths |
@@ -1325,7 +1357,7 @@ because titles/snippets are in the index.
 | Public options/state/health | ✓ | ✓ | ✓ |
 | Mark relevance/save/download/history/profile | — | ✓ | ✓ |
 | `/` admin page and admin APIs | — | — | ✓ |
-| Settings/evaluation summary | — | — | ✓ |
+| Settings/evaluation dashboard | — | — | ✓ |
 
 ### 18.4 Residual risks
 
@@ -1377,7 +1409,7 @@ acceptable for the course deployment and are listed in §1.1/§19.
 ### Maintenance hazards
 
 - Keep `MODELS`/`REPRESENTATIONS` synchronized in `indexing.py`, `storage.py`,
-  `search.py`, `main.py`, `admin.html`, and `client.html` labels.
+  `search.py`, `main.py`, and the admin/search React pages.
 - Changing preprocessing requires regenerating the index; the manifest stores
   the exact four steps and `Searcher` rejects a mismatch.
 - Changing the storage layout requires bumping `FORMAT`/`VERSION`.
@@ -1459,7 +1491,9 @@ acceptable for the course deployment and are listed in §1.1/§19.
 | GET | `/api/grid/{model}/{rep}` | admin | docs_terms/terms_docs |
 | GET | `/api/settings/search` | admin | settings + index list |
 | PUT | `/api/settings/search` | admin | validate/load/save |
-| GET | `/api/evaluation/summary` | admin | dashboard payload |
+| GET | `/api/evaluation/summary` | admin | dashboard payload (compatibility) |
+| GET | `/api/evaluation/overview` | admin | dashboard payload |
+| GET | `/evaluation` | admin | evaluation dashboard page |
 | GET | `/reports/...` | public | static reports |
 
 POST bodies must be JSON. Error codes: 400 validation/refuse, 401 unauth,
@@ -1492,6 +1526,7 @@ python -m venv .venv
 
 # Tests
 .venv/bin/python -m pytest -q
+cd frontend && npm run build && npx playwright test
 
 # Evaluation + agreement
 git clone --depth 1 https://github.com/usnistgov/trec_eval.git /tmp/trec_eval-src

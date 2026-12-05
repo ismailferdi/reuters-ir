@@ -9,3 +9,6 @@ data/indexes/reuters_phase1_index.json
 !data/indexes/
 .commandcode/
 .commandcode/*
+frontend/node_modules/
+frontend/test-results/
+frontend/playwright-report/

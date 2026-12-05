@@ -25,10 +25,10 @@ from app.search import MAX_TOP_K, QueryTooLarge, Searcher
 from app.similarity import FUNCTIONS
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "app" / "templates" / "admin.html"
-CLIENT_TEMPLATE = ROOT / "app" / "templates" / "client.html"
-LOGIN_TEMPLATE = ROOT / "app" / "templates" / "login.html"
-ACCOUNT_TEMPLATE = ROOT / "app" / "templates" / "account.html"
+FRONTEND_DIST = ROOT / "frontend" / "dist"
+FRONTEND_INDEX = FRONTEND_DIST / "index.html"
+FRONTEND_ASSETS = FRONTEND_DIST / "assets"
+FRONTEND_ASSETS.mkdir(parents=True, exist_ok=True)
 STATIC_DIR = ROOT / "app" / "static"
 REPORTS_DIR = ROOT / "reports"
 REPORTS_DIR.mkdir(exist_ok=True)
@@ -44,9 +44,10 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "same-origin",
     "Content-Security-Policy": (
-        "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "script-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-        "connect-src 'self'"
+        "default-src 'self'; script-src 'self'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "font-src 'self'; connect-src 'self'; object-src 'none'; "
+        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     ),
 }
 
@@ -262,6 +263,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Reuters IR", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.mount("/assets", StaticFiles(directory=FRONTEND_ASSETS), name="frontend-assets")
 app.mount("/reports", StaticFiles(directory=REPORTS_DIR), name="reports")
 app.add_middleware(BodySizeLimitMiddleware, max_body_size=MAX_BODY_BYTES)
 
@@ -359,13 +361,29 @@ def _set_session_cookie(response: Response, username: str) -> bool:
     return True
 
 
+def _spa_response(fallback: str) -> HTMLResponse:
+    """Serve the Vite shell with a route-specific no-JavaScript fallback."""
+    try:
+        shell = FRONTEND_INDEX.read_text(encoding="utf-8")
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            503,
+            "Frontend build missing. Run `cd frontend && npm run build` first.",
+        ) from exc
+    if "</body>" in shell:
+        shell = shell.replace("</body>", f"<noscript>{fallback}</noscript></body>", 1)
+    else:
+        shell += f"<noscript>{fallback}</noscript>"
+    return HTMLResponse(shell)
+
+
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
     session = auth.get_session(request.cookies.get(auth.SESSION_COOKIE))
     if session is not None:
         target = "/" if session["role"] == "admin" else "/search"
         return RedirectResponse(target, status_code=303)
-    return HTMLResponse(LOGIN_TEMPLATE.read_text(encoding="utf-8"))
+    return _spa_response("Sign in requires JavaScript. <a href=\"/register\">Create account</a> or <a href=\"/search\">search as a guest</a>.")
 
 
 @app.get("/register", response_class=HTMLResponse)
@@ -374,7 +392,7 @@ def register_page(request: Request):
     if session is not None:
         target = "/" if session["role"] == "admin" else "/search"
         return RedirectResponse(target, status_code=303)
-    return HTMLResponse(LOGIN_TEMPLATE.read_text(encoding="utf-8"))
+    return _spa_response("Registration requires JavaScript. <a href=\"/register\">Create account</a> or <a href=\"/login\">sign in</a>.")
 
 
 @app.post("/api/auth/login")
@@ -435,22 +453,30 @@ def me(user: dict = Depends(current_user)):
 
 @app.get("/", response_class=HTMLResponse)
 def admin_page(user: dict = Depends(require_page_admin)):
-    return TEMPLATE.read_text(encoding="utf-8")
+    return _spa_response(
+        "Administration requires JavaScript. Index tables and "
+        "Paramètres de recherche are available in the React shell."
+    )
 
 
 @app.get("/search", response_class=HTMLResponse)
 def search_page(request: Request):
-    return CLIENT_TEMPLATE.read_text(encoding="utf-8")
+    return _spa_response("Search requires JavaScript. Sign in or enable JavaScript to search.")
 
 
 @app.get("/profile", response_class=HTMLResponse)
 def profile_page(user: dict = Depends(current_page_user)):
-    return ACCOUNT_TEMPLATE.read_text(encoding="utf-8")
+    return _spa_response("Profile requires JavaScript. Sign in to view your search history.")
 
 
 @app.get("/saved", response_class=HTMLResponse)
 def saved_page(user: dict = Depends(current_page_user)):
-    return ACCOUNT_TEMPLATE.read_text(encoding="utf-8")
+    return _spa_response("Saved searches require JavaScript. Sign in to view saved searches.")
+
+
+@app.get("/evaluation", response_class=HTMLResponse)
+def evaluation_page(user: dict = Depends(require_page_admin)):
+    return _spa_response("Evaluation requires JavaScript. Sign in to view the evaluation reports.")
 
 
 @app.get("/health")
@@ -893,8 +919,7 @@ def update_search_settings(req: SearchSettingsRequest, user: dict = Depends(requ
     return {"status": "ok", "settings": saved}
 
 
-@app.get("/api/evaluation/summary")
-def evaluation_summary(user: dict = Depends(require_admin)):
+def _evaluation_payload() -> dict:
     results_path = REPORTS_DIR / "evaluation_results.json"
     if not results_path.is_file():
         return {"available": False, "figures": [], "summary": [], "agreement": []}
@@ -929,6 +954,11 @@ def evaluation_summary(user: dict = Depends(require_admin)):
     if agreement_path.is_file():
         with agreement_path.open(encoding="utf-8", newline="") as handle:
             agreement = list(csv.DictReader(handle))
+    qnom_comparison = []
+    qnom_path = REPORTS_DIR / "qnom_vs_qdesc.csv"
+    if qnom_path.is_file():
+        with qnom_path.open(encoding="utf-8", newline="") as handle:
+            qnom_comparison = list(csv.DictReader(handle))
     return {
         "available": True,
         "generated": results_path.stat().st_mtime,
@@ -936,9 +966,22 @@ def evaluation_summary(user: dict = Depends(require_admin)):
         "vocabulary_size": payload.get("vocabulary_size"),
         "summary": rows,
         "qnom_vs_qdesc_url": "/reports/qnom_vs_qdesc.csv",
+        "qnom_comparison": qnom_comparison,
         "summary_url": "/reports/summary.csv",
         "summary_markdown_url": "/reports/summary.md",
         "results_url": "/reports/evaluation_results.json",
         "figures": figures,
         "agreement": agreement,
     }
+
+
+@app.get("/api/evaluation/summary")
+def evaluation_summary(user: dict = Depends(require_admin)):
+    """Administrator-compatible evaluation endpoint (unchanged authentication)."""
+    return _evaluation_payload()
+
+
+@app.get("/api/evaluation/overview")
+def evaluation_overview(user: dict = Depends(require_admin)):
+    """Read-only evaluation view for administrators."""
+    return _evaluation_payload()

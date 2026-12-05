@@ -271,80 +271,128 @@ def _plot_figures(
     except ImportError as exc:  # pragma: no cover - environment guard
         raise RuntimeError("matplotlib is required to draw evaluation figures") from exc
 
+    # The report charts use the application's Soft Lavender palette only. Two
+    # high-contrast tones plus line styles and hatches distinguish four or five
+    # series without introducing colours outside the interface palette.
+    paper = "#F2E9E4"
+    ink = "#22223B"
+    accent = "#4A4E69"
+    mid = "#9A8C98"
+    model_styles = {
+        "BoW": (ink, "-", "o"),
+        "F": (ink, "--", "s"),
+        "TF": (accent, "-", "^"),
+        "TF-IDF": (accent, "--", "D"),
+    }
+
+    def style_axis(axis) -> None:
+        axis.set_facecolor(paper)
+        axis.set_axisbelow(True)
+        axis.grid(color=mid, alpha=0.35, linewidth=0.6)
+        axis.tick_params(colors=ink, labelsize=8)
+        axis.xaxis.label.set_color(ink)
+        axis.yaxis.label.set_color(ink)
+        axis.title.set_color(ink)
+        for spine in axis.spines.values():
+            spine.set_color(mid)
+
+    def save(fig, path: Path) -> None:
+        fig.patch.set_facecolor(paper)
+        fig.tight_layout()
+        fig.savefig(path, dpi=150, facecolor=paper)
+        plt.close(fig)
+
     qids = [item["class"] for item in queries]
     labels = [f"{index + 1}. {qid}" for index, qid in enumerate(qids)]
     recall_levels = [index / 10 for index in range(11)]
 
     # 1. 11-point curves, cosine, four models, Q-desc.
-    fig, axis = plt.subplots(figsize=(7.2, 4.6))
-    for model in MODELS:
+    fig, axis = plt.subplots(figsize=(7.2, 4.6), facecolor=paper)
+    for model, (color, line, marker) in model_styles.items():
         key = f"{model}-cosine|desc"
         curve = result_payload["configurations"][key]["mean"]["mean_interpolated_precision"]
-        axis.plot(recall_levels, curve, marker="o", markersize=3, label=model)
+        axis.plot(recall_levels, curve, color=color, linestyle=line, marker=marker,
+                  markersize=3, linewidth=1.7, label=model)
     axis.set_xlabel("Recall")
     axis.set_ylabel("Interpolated precision")
-    axis.set_title("11-point precision/recall — cosine by model (Q-desc)")
+    axis.set_title("11-point precision/recall — cosine by model (Q-desc)", fontsize=11)
     axis.set_xlim(0, 1)
     axis.set_ylim(0, 1.02)
-    axis.grid(alpha=0.25)
-    axis.legend()
-    fig.tight_layout()
-    fig.savefig(reports / "fig_models_pr.png", dpi=150)
-    plt.close(fig)
+    style_axis(axis)
+    legend = axis.legend(frameon=True, fontsize=8, facecolor=paper, edgecolor=mid)
+    for text in legend.get_texts():
+        text.set_color(ink)
+    save(fig, reports / "fig_models_pr.png")
 
     # 2. Function curves on TF-IDF, Q-desc. Boolean AND/OR are set models and
     # are reported with P/R/F only, not with interpolated precision curves.
-    fig, axis = plt.subplots(figsize=(7.2, 4.6))
-    for function in ("dot", "cosine", "dice", "jaccard", "euclidean"):
+    fig, axis = plt.subplots(figsize=(7.2, 4.6), facecolor=paper)
+    function_styles = {
+        "dot": (ink, "-", "o"),
+        "cosine": (accent, "-", "s"),
+        "dice": (ink, "--", "^"),
+        "jaccard": (accent, "--", "D"),
+        "euclidean": (ink, ":", "v"),
+    }
+    for function, (color, line, marker) in function_styles.items():
         key = f"TF-IDF-{function}|desc"
         curve = result_payload["configurations"][key]["mean"]["mean_interpolated_precision"]
-        axis.plot(recall_levels, curve, marker="o", markersize=3, label=function)
+        axis.plot(recall_levels, curve, color=color, linestyle=line, marker=marker,
+                  markersize=3, linewidth=1.6, label=function)
     axis.set_xlabel("Recall")
     axis.set_ylabel("Interpolated precision")
-    axis.set_title("11-point precision/recall — matching functions on TF-IDF (Q-desc)")
+    axis.set_title("11-point precision/recall — matching functions on TF-IDF (Q-desc)", fontsize=11)
     axis.set_xlim(0, 1)
     axis.set_ylim(0, 1.02)
-    axis.grid(alpha=0.25)
-    axis.legend(ncol=2)
-    fig.tight_layout()
-    fig.savefig(reports / "fig_functions_pr.png", dpi=150)
-    plt.close(fig)
+    style_axis(axis)
+    legend = axis.legend(ncol=2, frameon=True, fontsize=8, facecolor=paper, edgecolor=mid)
+    for text in legend.get_texts():
+        text.set_color(ink)
+    save(fig, reports / "fig_functions_pr.png")
 
-    # 3. AP per query for the four models (cosine, Q-desc).
-    fig, axis = plt.subplots(figsize=(10.0, 4.8))
+    # 3. AP per query for the four models (cosine, Q-desc). Hatches keep the
+    # bars distinguishable while staying inside the palette.
+    fig, axis = plt.subplots(figsize=(10.0, 4.8), facecolor=paper)
     width = 0.19
     positions = list(range(len(qids)))
-    for offset, model in enumerate(MODELS):
+    bar_styles = [
+        ("BoW", ink, None),
+        ("F", ink, "//"),
+        ("TF", accent, None),
+        ("TF-IDF", accent, "\\\\"),
+    ]
+    for offset, (model, color, hatch) in enumerate(bar_styles):
         key = f"{model}-cosine|desc"
         values = [result_payload["configurations"][key]["queries"][qid]["AP"] for qid in qids]
-        axis.bar([p + (offset - 1.5) * width for p in positions], values, width, label=model)
+        axis.bar([p + (offset - 1.5) * width for p in positions], values, width,
+                 color=color, hatch=hatch, edgecolor=paper, linewidth=0.6, label=model)
     axis.set_xticks(positions)
     axis.set_xticklabels(labels, rotation=35, ha="right")
     axis.set_ylabel("Average precision")
-    axis.set_title("Average precision per query — cosine (Q-desc)")
+    axis.set_title("Average precision per query — cosine (Q-desc)", fontsize=11)
     axis.set_ylim(0, 1.02)
-    axis.grid(alpha=0.2, axis="y")
-    axis.legend()
-    fig.tight_layout()
-    fig.savefig(reports / "fig_ap_histogram.png", dpi=150)
-    plt.close(fig)
+    style_axis(axis)
+    legend = axis.legend(frameon=True, fontsize=8, facecolor=paper, edgecolor=mid)
+    for text in legend.get_texts():
+        text.set_color(ink)
+    save(fig, reports / "fig_ap_histogram.png")
 
     # 4. P@k for k=1..50, four models, cosine, Q-desc.
-    fig, axis = plt.subplots(figsize=(7.2, 4.6))
-    for model in MODELS:
+    fig, axis = plt.subplots(figsize=(7.2, 4.6), facecolor=paper)
+    for model, (color, line, marker) in model_styles.items():
         key = f"{model}-cosine|desc"
         curve = result_payload["configurations"][key]["mean"]["P_at_k_1_50"]
-        axis.plot(range(1, 51), curve, label=model)
+        axis.plot(range(1, 51), curve, color=color, linestyle=line,
+                  linewidth=1.7, label=model)
     axis.set_xlabel("k")
     axis.set_ylabel("Mean P@k")
-    axis.set_title("Precision at k — cosine by model (Q-desc)")
+    axis.set_title("Precision at k — cosine by model (Q-desc)", fontsize=11)
     axis.set_ylim(0, 1.02)
-    axis.grid(alpha=0.25)
-    axis.legend()
-    fig.tight_layout()
-    fig.savefig(reports / "fig_precision_at_k.png", dpi=150)
-    plt.close(fig)
-
+    style_axis(axis)
+    legend = axis.legend(frameon=True, fontsize=8, facecolor=paper, edgecolor=mid)
+    for text in legend.get_texts():
+        text.set_color(ink)
+    save(fig, reports / "fig_precision_at_k.png")
 
 def _agreement(reports: Path, result_payload: dict, qrels: dict) -> list[dict]:
     """Compare our metrics with an independent trec_eval/pytrec_eval run."""
